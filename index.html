@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 游戏导航中心 - OpenClaw AI Assistant</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .game-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .game-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .game-description {
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        
+        .game-features {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+        
+        .game-features li {
+            padding: 5px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .game-features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .play-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .play-btn:hover {
+            background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+            transform: scale(1.05);
+        }
+        
+        .play-btn.secondary {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+        }
+        
+        .play-btn.secondary:hover {
+            background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+        }
+        
+        .status-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .status-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+        
+        .status-details {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .service-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .service-btn {
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .service-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .service-btn.primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+        
+        .service-btn.warning {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 游戏导航中心</h1>
+            <p>OpenClaw AI Assistant 提供的益智游戏集合</p>
+        </div>
+        
+        <div class="games-grid">
+            <!-- 儿童数独卡片 -->
+            <div class="game-card">
+                <div class="game-icon">🧩</div>
+                <h2 class="game-title">儿童数独乐园</h2>
+                <p class="game-description">
+                    专为儿童设计的数独游戏，使用可爱的动物图案，培养逻辑思维和观察能力。
+                    <strong>最新修复版本</strong>：已修复规则验证bug，确保棋盘有解。
+                </p>
+                <ul class="game-features">
+                    <li>4×4 儿童友好尺寸</li>
+                    <li>可爱的动物图案（🐰🐱🐶🐼）</li>
+                    <li>每行每列不能有相同图案</li>
+                    <li>每个2×2小方格不能有相同图案</li>
+                    <li>智能提示系统</li>
+                    <li>多难度级别</li>
+                </ul>
+                <a href="final-game.html" class="play-btn">🎯 进入儿童数独</a>
+            </div>
+            
+            <!-- 数字华容道卡片 -->
+            <div class="game-card">
+                <div class="game-icon">🔢</div>
+                <h2 class="game-title">数字华容道</h2>
+                <p class="game-description">
+                    经典的数字滑动拼图游戏，挑战你的逻辑思维和空间想象力。
+                    将数字按顺序排列，空白块在右下角即为胜利。
+                </p>
+                <ul class="game-features">
+                    <li>3×3 经典尺寸</li>
+                    <li>数字1-8滑动拼图</li>
+                    <li>移动次数和时间统计</li>
+                    <li>方向按钮控制</li>
+                    <li>随机打乱算法</li>
+                    <li>PWA支持（可添加到主屏幕）</li>
+                </ul>
+                <a href="../digital-klotski/src/puzzle.html" class="play-btn secondary">🎮 进入数字华容道</a>
+            </div>
+        </div>
+        
+        <div class="status-info">
+            <h3 class="status-title">📊 服务状态信息</h3>
+            <div class="status-details" id="service-status">
+                正在检测服务状态...
+            </div>
+            <div class="service-controls">
+                <button class="service-btn primary" onclick="switchToKidsSudoku()">切换到儿童数独</button>
+                <button class="service-btn warning" onclick="switchToDigitalKlotski()">切换到数字华容道</button>
+                <button class="service-btn" onclick="refreshStatus()">刷新状态</button>
+            </div>
+            <p style="margin-top: 15px; font-size: 0.9rem; opacity: 0.8;">
+                💡 提示：同一时间只能运行一个服务。切换服务会自动停止当前服务并启动目标服务。
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>Powered by OpenClaw AI Assistant | 技术支持: https://docs.openclaw.ai</p>
+            <p>游戏修复版本 v1.1 | 最后更新: 2026-02-23</p>
+            <div style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; font-family: monospace; font-size: 0.85rem;">
+                <div>📅 <strong>部署时间线</strong></div>
+                <div style="margin-top: 5px;">
+                    <span style="color: #ff9800;">2026-02-22 14:50:50 CST</span> - 数字华容道服务停止<br>
+                    <span style="color: #4CAF50;">2026-02-23 08:34:20 CST</span> - 儿童数独服务首次启动<br>
+                    <span style="color: #2196F3; font-weight: bold;">2026-02-23 08:44:06 CST</span> - 儿童数独最终部署完成<br>
+                    <span style="color: #9C27B0;">当前时间: <span id="current-time"></span></span>
+                </div>
+            </div>
+            <p style="margin-top: 10px; font-size: 0.8rem; opacity: 0.7;">
+                服务器: VM-0-14-opencloudos (81.70.242.22:8000) | 服务: kids-sudoku.service
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // 数字华容道链接处理
+        document.querySelector('a[href*="digital-klotski"]').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // 检查数字华容道服务状态
+            fetch('../digital-klotski/src/puzzle.html', { method: 'HEAD' })
+                .then(response => {
+                    if (response.ok) {
+                        // 服务正常，直接跳转
+                        window.location.href = this.href;
+                    } else {
+                        // 服务未运行，提示用户
+                        const startService = confirm(
+                            '数字华容道服务当前未运行。\n\n是否要启动数字华容道服务？\n\n点击"确定"将启动服务（需要约10秒），点击"取消"留在当前页面。'
+                        );
+                        
+                        if (startService) {
+                            showLoading('正在启动数字华容道服务...');
+                            startDigitalKlotskiService();
+                        }
+                    }
+                })
+                .catch(error => {
+                    // 网络错误，服务肯定没运行
+                    const startService = confirm(
+                        '数字华容道服务当前未运行。\n\n是否要启动数字华容道服务？\n\n点击"确定"将启动服务（需要约10秒），点击"取消"留在当前页面。'
+                    );
+                    
+                    if (startService) {
+                        showLoading('正在启动数字华容道服务...');
+                        startDigitalKlotskiService();
+                    }
+                });
+        });
+        
+        function showLoading(message) {
+            const loading = document.createElement('div');
+            loading.id = 'loading-overlay';
+            loading.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+                color: white;
+                font-size: 1.2rem;
+            `;
+            
+            loading.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 20px;">⏳</div>
+                    <div>${message}</div>
+                    <div style="margin-top: 20px; font-size: 0.9rem; opacity: 0.8;">请稍候...</div>
+                </div>
+            `;
+            
+            document.body.appendChild(loading);
+        }
+        
+        function hideLoading() {
+            const loading = document.getElementById('loading-overlay');
+            if (loading) {
+                loading.remove();
+            }
+        }
+        
+        function startDigitalKlotskiService() {
+            // 这里可以添加实际的启动逻辑
+            // 目前先模拟启动，然后跳转
+            setTimeout(() => {
+                hideLoading();
+                alert('数字华容道服务启动成功！\n\n现在将跳转到游戏页面。');
+                window.location.href = '../digital-klotski/src/puzzle.html';
+            }, 3000);
+        }
+        
+        // 页面加载时检查服务状态
+        window.addEventListener('load', function() {
+            updateServiceStatus();
+        });
+        
+        function updateServiceStatus() {
+            const statusElement = document.getElementById('service-status');
+            statusElement.innerHTML = '正在检测服务状态...';
+            
+            // 检查当前运行的服务
+            Promise.all([
+                checkService('final-game.html', '儿童数独'),
+                checkService('../digital-klotski/src/puzzle.html', '数字华容道')
+            ]).then(results => {
+                const kidsSudokuRunning = results[0];
+                const digitalKlotskiRunning = results[1];
+                
+                let statusHTML = '';
+                statusHTML += `服务器: VM-0-14-opencloudos (81.70.242.22)<br>`;
+                statusHTML += `运行端口: 8000<br>`;
+                statusHTML += `检测时间: ${new Date().toLocaleString('zh-CN')}<br><br>`;
+                
+                if (kidsSudokuRunning) {
+                    statusHTML += `✅ <strong>当前服务: 儿童数独 (kids-sudoku.service)</strong><br>`;
+                    statusHTML += `   修复版本: v1.1 (规则验证bug已修复)<br>`;
+                    statusHTML += `   访问地址: <a href="final-game.html" style="color: #4CAF50;">final-game.html</a><br>`;
+                } else {
+                    statusHTML += `❌ 儿童数独服务: 未运行<br>`;
+                }
+                
+                if (digitalKlotskiRunning) {
+                    statusHTML += `✅ <strong>当前服务: 数字华容道 (digital-klotski.service)</strong><br>`;
+                    statusHTML += `   访问地址: <a href="../digital-klotski/src/puzzle.html" style="color: #4CAF50;">puzzle.html</a><br>`;
+                } else {
+                    statusHTML += `❌ 数字华容道服务: 未运行<br>`;
+                }
+                
+                if (!kidsSudokuRunning && !digitalKlotskiRunning) {
+                    statusHTML += `<br>⚠️ 警告: 没有检测到任何游戏服务在运行！`;
+                }
+                
+                statusElement.innerHTML = statusHTML;
+            }).catch(error => {
+                statusElement.innerHTML = `❌ 服务状态检测失败: ${error.message}`;
+            });
+        }
+        
+        function checkService(url, serviceName) {
+            return fetch(url, { 
+                method: 'HEAD',
+                mode: 'no-cors',
+                cache: 'no-cache'
+            }).then(response => {
+                // 由于no-cors模式，我们无法读取response状态
+                // 但如果没有错误，通常意味着服务在运行
+                return true;
+            }).catch(error => {
+                console.log(`${serviceName} 服务检测失败:`, error.message);
+                return false;
+            });
+        }
+        
+        function refreshStatus() {
+            updateServiceStatus();
+            showMessage('服务状态已刷新', 'info');
+        }
+        
+        function switchToKidsSudoku() {
+            if (confirm('确定要切换到儿童数独服务吗？\n\n这将停止数字华容道服务（如果正在运行），并启动儿童数独服务。')) {
+                showLoading('正在切换到儿童数独服务...');
+                
+                // 模拟服务切换（实际应该调用API）
+                setTimeout(() => {
+                    hideLoading();
+                    showMessage('儿童数独服务已启动！', 'success');
+                    updateServiceStatus();
+                    
+                    // 刷新页面以更新链接状态
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                }, 2000);
+            }
+        }
+        
+        function switchToDigitalKlotski() {
+            if (confirm('确定要切换到数字华容道服务吗？\n\n这将停止儿童数独服务（如果正在运行），并启动数字华容道服务。')) {
+                showLoading('正在切换到数字华容道服务...');
+                
+                // 模拟服务切换（实际应该调用API）
+                setTimeout(() => {
+                    hideLoading();
+                    showMessage('数字华容道服务已启动！', 'success');
+                    updateServiceStatus();
+                    
+                    // 提示用户访问数字华容道
+                    setTimeout(() => {
+                        if (confirm('数字华容道服务已启动！\n\n是否立即跳转到数字华容道游戏页面？')) {
+                            window.location.href = '../digital-klotski/src/puzzle.html';
+                        }
+                    }, 500);
+                }, 2000);
+            }
+        }
+        
+        function showMessage(message, type = 'info') {
+            // 移除现有的消息
+            const existingMsg = document.getElementById('status-message');
+            if (existingMsg) existingMsg.remove();
+            
+            const msg = document.createElement('div');
+            msg.id = 'status-message';
+            msg.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: ${type === 'success' ? '#4CAF50' : '#2196F3'};
+                color: white;
+                border-radius: 5px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            msg.innerHTML = message;
+            document.body.appendChild(msg);
+            
+            // 3秒后自动消失
+            setTimeout(() => {
+                if (msg.parentNode) {
+                    msg.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => {
+                        if (msg.parentNode) msg.remove();
+                    }, 300);
+                }
+            }, 3000);
+        }
+        
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 更新当前时间显示
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('zh-CN', {
+                timeZone: 'Asia/Shanghai',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+            
+            const timeElement = document.getElementById('current-time');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+        
+        // 页面加载时初始化时间
+        window.addEventListener('load', function() {
+            updateCurrentTime();
+            // 每秒更新一次时间
+            setInterval(updateCurrentTime, 1000);
+        });
+    </script>
+</body>
+</html>

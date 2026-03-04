@@ -1,0 +1,527 @@
+// 儿童数独游戏 - 核心逻辑
+
+class KidsSudoku {
+    constructor() {
+        // 游戏配置
+        this.size = 4; // 4x4数独
+        
+        // 图形定义：Emoji + 备用文本
+        this.shapes = [
+            { emoji: '🐰', text: '兔', color: '#FF6B9D', shape: 'circle' },
+            { emoji: '🐱', text: '猫', color: '#FFB347', shape: 'square' },
+            { emoji: '🐶', text: '狗', color: '#4ECDC4', shape: 'triangle' },
+            { emoji: '🐼', text: '熊', color: '#95E1D3', shape: 'diamond' },
+            { emoji: '🐯', text: '虎', color: '#FF9671', shape: 'star' },
+            { emoji: '🐸', text: '蛙', color: '#00C9A7', shape: 'hexagon' },
+            { emoji: '🐷', text: '猪', color: '#FF8066', shape: 'heart' },
+            { emoji: '🐥', text: '鸡', color: '#FFD166', shape: 'pentagon' }
+        ];
+        
+        // 根据用户要求，默认不使用Emoji，使用图形回退方案
+        this.supportsEmoji = false; // 强制禁用Emoji，使用图形回退
+        console.log('🎨 儿童数独：默认使用彩色形状（已禁用Emoji）');
+        
+        this.currentLevel = 1;
+        this.maxLevels = 5;
+        
+        // 游戏状态
+        this.board = []; // 当前游戏板
+        this.solution = []; // 解决方案
+        this.fixedCells = []; // 固定单元格位置
+        this.selectedShape = null; // 当前选中的图形
+        this.selectedCell = null; // 当前选中的单元格
+        this.startTime = null;
+        this.timerInterval = null;
+        this.elapsedTime = 0;
+        this.hintCount = 0;
+        this.isPlaying = false;
+        this.isCompleted = false;
+        
+        // 难度配置（每关隐藏的单元格数量）
+        this.levelDifficulty = {
+            1: 4,  // 第1关：隐藏4个
+            2: 6,  // 第2关：隐藏6个
+            3: 8,  // 第3关：隐藏8个
+            4: 10, // 第4关：隐藏10个
+            5: 12  // 第5关：隐藏12个
+        };
+        
+        // 初始化游戏
+        this.init();
+    }
+    
+    checkEmojiSupport() {
+        try {
+            // 创建一个canvas来测试Emoji渲染
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置canvas尺寸
+            canvas.width = 30;
+            canvas.height = 30;
+            
+            // 清除canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制一个测试Emoji
+            ctx.font = '20px Arial, sans-serif';
+            ctx.fillText('🐰', 5, 20);
+            
+            // 检查canvas是否有内容
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            // 检查是否有非透明像素
+            for (let i = 3; i < data.length; i += 4) {
+                if (data[i] > 0) {
+                    return true; // 有内容，说明Emoji被渲染了
+                }
+            }
+            
+            return false; // 没有内容，说明Emoji可能没有被渲染
+        } catch (error) {
+            console.warn('Emoji支持检测失败:', error);
+            return false; // 出错时假设不支持
+        }
+    }
+    
+    getShapeDisplay(shapeObj) {
+        // 直接使用彩色形状，不检查Emoji支持
+        return this.createShapeElement(shapeObj);
+    }
+    
+    createShapeElement(shapeObj) {
+        // 创建一个简单的彩色形状HTML
+        // 使用内联样式确保立即显示
+        return `<div class="shape-fallback ${shapeObj.shape}" 
+                    style="display:inline-block;width:40px;height:40px;"
+                    title="${shapeObj.text}"
+                    aria-label="${shapeObj.text}">
+                </div>`;
+    }
+    
+    init() {
+        console.log('🎮 儿童数独游戏初始化...');
+        
+        // 生成新游戏
+        this.generateNewGame();
+        
+        // 开始计时
+        this.startTimer();
+        
+        // 更新UI
+        this.updateUI();
+        
+        this.isPlaying = true;
+        console.log('✅ 游戏初始化完成');
+    }
+    
+    generateNewGame() {
+        console.log(`生成第 ${this.currentLevel} 关游戏...`);
+        
+        // 重置游戏板
+        this.board = this.createEmptyBoard();
+        this.fixedCells = [];
+        
+        // 生成有效的4x4数独
+        this.generateValidBoard();
+        
+        // 保存解决方案
+        this.solution = this.board.map(row => [...row]);
+        
+        // 根据难度隐藏一些单元格
+        this.hideCellsForDifficulty();
+        
+        console.log('游戏板生成完成:', this.board);
+    }
+    
+    createEmptyBoard() {
+        return Array(this.size).fill().map(() => Array(this.size).fill(null));
+    }
+    
+    generateValidBoard() {
+        // 使用回溯算法生成有效的4x4数独
+        const shapes = this.getLevelShapes();
+        
+        // 先填充第一行随机排列
+        const firstRow = [...shapes].sort(() => Math.random() - 0.5);
+        for (let col = 0; col < this.size; col++) {
+            this.board[0][col] = firstRow[col];
+            this.fixedCells.push({ row: 0, col: col });
+        }
+        
+        // 使用回溯填充剩余行
+        this.solveBoard(1, 0);
+    }
+    
+    solveBoard(row, col) {
+        if (row === this.size) {
+            return true; // 所有行都填充完成
+        }
+        
+        if (col === this.size) {
+            return this.solveBoard(row + 1, 0); // 移动到下一行
+        }
+        
+        // 如果这个位置已经有值（来自第一行），跳过
+        if (this.board[row][col] !== null) {
+            return this.solveBoard(row, col + 1);
+        }
+        
+        // 获取可用的图形
+        const availableShapes = this.getAvailableShapes(row, col);
+        
+        // 随机打乱可用图形
+        const shuffledShapes = [...availableShapes].sort(() => Math.random() - 0.5);
+        
+        for (const shape of shuffledShapes) {
+            if (this.isValidPlacement(row, col, shape)) {
+                this.board[row][col] = shape;
+                this.fixedCells.push({ row, col });
+                
+                if (this.solveBoard(row, col + 1)) {
+                    return true;
+                }
+                
+                // 回溯
+                this.board[row][col] = null;
+                this.fixedCells = this.fixedCells.filter(cell => 
+                    !(cell.row === row && cell.col === col));
+            }
+        }
+        
+        return false;
+    }
+    
+    getAvailableShapes(row, col) {
+        // 获取当前关卡可用的图形（前4个）
+        return this.getLevelShapes();
+    }
+    
+    getLevelShapes() {
+        // 根据关卡返回不同数量的图形
+        const shapeCount = Math.min(4 + Math.floor((this.currentLevel - 1) / 2), 8);
+        return this.shapes.slice(0, shapeCount);
+    }
+    
+    getLevelShapeObjects() {
+        // 返回图形对象数组
+        const shapeCount = Math.min(4 + Math.floor((this.currentLevel - 1) / 2), 8);
+        return this.shapes.slice(0, shapeCount);
+    }
+    
+    getShapeByEmoji(emoji) {
+        return this.shapes.find(shape => shape.emoji === emoji);
+    }
+    
+    getShapeByText(text) {
+        return this.shapes.find(shape => shape.text === text);
+    }
+    
+    isValidPlacement(row, col, shape) {
+        // 检查行
+        for (let c = 0; c < this.size; c++) {
+            if (c !== col && this.board[row][c] === shape) {
+                return false;
+            }
+        }
+        
+        // 检查列
+        for (let r = 0; r < this.size; r++) {
+            if (r !== row && this.board[r][col] === shape) {
+                return false;
+            }
+        }
+        
+        // 检查2x2小方格
+        const startRow = Math.floor(row / 2) * 2;
+        const startCol = Math.floor(col / 2) * 2;
+        
+        for (let r = startRow; r < startRow + 2; r++) {
+            for (let c = startCol; c < startCol + 2; c++) {
+                if (r !== row && c !== col && this.board[r][c] === shape) {
+                    return false;
+                }
+            }
+        }
+        
+        return true;
+    }
+    
+    hideCellsForDifficulty() {
+        const cellsToHide = this.levelDifficulty[this.currentLevel] || 4;
+        const hiddenCells = [];
+        
+        // 收集所有非固定单元格
+        const allCells = [];
+        for (let row = 0; row < this.size; row++) {
+            for (let col = 0; col < this.size; col++) {
+                allCells.push({ row, col });
+            }
+        }
+        
+        // 随机选择要隐藏的单元格
+        for (let i = 0; i < cellsToHide && i < allCells.length; i++) {
+            const randomIndex = Math.floor(Math.random() * allCells.length);
+            const cell = allCells.splice(randomIndex, 1)[0];
+            
+            // 从固定单元格中移除
+            this.fixedCells = this.fixedCells.filter(fixed => 
+                !(fixed.row === cell.row && fixed.col === cell.col));
+            
+            // 清空该单元格
+            this.board[cell.row][cell.col] = null;
+            hiddenCells.push(cell);
+        }
+        
+        console.log(`隐藏了 ${hiddenCells.length} 个单元格`);
+    }
+    
+    placeShape(row, col, shape) {
+        if (!this.isPlaying || this.isCompleted) {
+            return false;
+        }
+        
+        // 检查是否是固定单元格
+        const isFixed = this.fixedCells.some(cell => 
+            cell.row === row && cell.col === col);
+        
+        if (isFixed) {
+            console.log('不能修改固定单元格');
+            return false;
+        }
+        
+        // 检查放置是否有效
+        if (!this.isValidPlacement(row, col, shape)) {
+            console.log('无效的放置位置');
+            return false;
+        }
+        
+        // 放置图形
+        this.board[row][col] = shape;
+        console.log(`在 (${row}, ${col}) 放置 ${shape}`);
+        
+        // 检查游戏是否完成
+        this.checkCompletion();
+        
+        return true;
+    }
+    
+    removeShape(row, col) {
+        if (!this.isPlaying || this.isCompleted) {
+            return false;
+        }
+        
+        // 检查是否是固定单元格
+        const isFixed = this.fixedCells.some(cell => 
+            cell.row === row && cell.col === col);
+        
+        if (isFixed) {
+            console.log('不能移除固定单元格');
+            return false;
+        }
+        
+        // 移除图形
+        this.board[row][col] = null;
+        console.log(`从 (${row}, ${col}) 移除图形`);
+        
+        return true;
+    }
+    
+    getHint() {
+        if (!this.isPlaying || this.isCompleted) {
+            return null;
+        }
+        
+        // 查找第一个空单元格
+        for (let row = 0; row < this.size; row++) {
+            for (let col = 0; col < this.size; col++) {
+                if (this.board[row][col] === null) {
+                    const correctShape = this.solution[row][col];
+                    this.hintCount++;
+                    console.log(`提示: (${row}, ${col}) 应该是 ${correctShape}`);
+                    return { row, col, shape: correctShape };
+                }
+            }
+        }
+        
+        return null;
+    }
+    
+    checkBoard() {
+        const errors = [];
+        
+        for (let row = 0; row < this.size; row++) {
+            for (let col = 0; col < this.size; col++) {
+                const currentShape = this.board[row][col];
+                const correctShape = this.solution[row][col];
+                
+                if (currentShape !== null && currentShape !== correctShape) {
+                    errors.push({ row, col });
+                }
+            }
+        }
+        
+        return errors;
+    }
+    
+    checkCompletion() {
+        // 检查是否所有单元格都已填充
+        for (let row = 0; row < this.size; row++) {
+            for (let col = 0; col < this.size; col++) {
+                if (this.board[row][col] === null) {
+                    return false;
+                }
+            }
+        }
+        
+        // 检查是否正确
+        const errors = this.checkBoard();
+        if (errors.length === 0) {
+            this.completeGame();
+            return true;
+        }
+        
+        return false;
+    }
+    
+    completeGame() {
+        console.log('🎉 游戏完成！');
+        this.isCompleted = true;
+        this.stopTimer();
+        
+        // 显示胜利弹窗
+        this.showVictoryModal();
+    }
+    
+    showVictoryModal() {
+        // 这个方法将在UI类中实现
+        if (window.uiInstance && window.uiInstance.showVictoryModal) {
+            window.uiInstance.showVictoryModal();
+        }
+    }
+    
+    startTimer() {
+        this.startTime = Date.now();
+        this.timerInterval = setInterval(() => {
+            this.elapsedTime = Date.now() - this.startTime;
+            this.updateTimerDisplay();
+        }, 1000);
+    }
+    
+    stopTimer() {
+        if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+        }
+    }
+    
+    updateTimerDisplay() {
+        const seconds = Math.floor(this.elapsedTime / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        
+        const timeString = `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        
+        // 更新UI显示
+        if (window.uiInstance && window.uiInstance.updateTimer) {
+            window.uiInstance.updateTimer(timeString);
+        }
+    }
+    
+    getFormattedTime() {
+        const seconds = Math.floor(this.elapsedTime / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    }
+    
+    updateUI() {
+        // 这个方法将在UI类中实现
+        if (window.uiInstance && window.uiInstance.updateGameUI) {
+            window.uiInstance.updateGameUI();
+        }
+    }
+    
+    nextLevel() {
+        if (this.currentLevel < this.maxLevels) {
+            this.currentLevel++;
+            this.resetGame();
+        } else {
+            console.log('🎊 所有关卡已完成！');
+            // 可以在这里添加游戏完成的庆祝
+        }
+    }
+    
+    resetGame() {
+        this.stopTimer();
+        this.selectedShape = null;
+        this.selectedCell = null;
+        this.hintCount = 0;
+        this.elapsedTime = 0;
+        this.isPlaying = true;
+        this.isCompleted = false;
+        
+        this.generateNewGame();
+        this.startTimer();
+        this.updateUI();
+        
+        console.log(`🔄 重置游戏，开始第 ${this.currentLevel} 关`);
+    }
+    
+    getGameState() {
+        return {
+            board: this.board.map(row => [...row]),
+            solution: this.solution.map(row => [...row]),
+            fixedCells: [...this.fixedCells],
+            currentLevel: this.currentLevel,
+            maxLevels: this.maxLevels,
+            elapsedTime: this.elapsedTime,
+            hintCount: this.hintCount,
+            isPlaying: this.isPlaying,
+            isCompleted: this.isCompleted,
+            selectedShape: this.selectedShape,
+            selectedCell: this.selectedCell
+        };
+    }
+    
+    // 公开方法供UI调用
+    setSelectedShape(shape) {
+        this.selectedShape = shape;
+        console.log(`选中图形: ${shape}`);
+    }
+    
+    getSelectedShape() {
+        return this.selectedShape;
+    }
+    
+    setSelectedCell(row, col) {
+        this.selectedCell = { row, col };
+        console.log(`选中单元格: (${row}, ${col})`);
+    }
+    
+    getSelectedCell() {
+        return this.selectedCell;
+    }
+    
+    getProgress() {
+        let filledCells = 0;
+        let totalCells = 0;
+        
+        for (let row = 0; row < this.size; row++) {
+            for (let col = 0; col < this.size; col++) {
+                if (!this.fixedCells.some(cell => cell.row === row && cell.col === col)) {
+                    totalCells++;
+                    if (this.board[row][col] !== null) {
+                        filledCells++;
+                    }
+                }
+            }
+        }
+        
+        return totalCells > 0 ? Math.round((filledCells / totalCells) * 100) : 0;
+    }
+}
+
+// 全局导出
+window.KidsSudoku = KidsSudoku;

@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童数独乐园 - 完整规则版</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #FFD6E7;
+            padding: 20px;
+            margin: 0;
+            text-align: center;
+        }
+        
+        .game-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #FF4081;
+            margin-bottom: 20px;
+        }
+        
+        .status {
+            padding: 10px;
+            background: #e8f5e8;
+            border-radius: 5px;
+            margin: 10px 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background: #FFF0F5;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FF4081;
+        }
+        
+        .feedback {
+            padding: 10px;
+            background: #FFF0F5;
+            border-radius: 10px;
+            margin: 10px 0;
+            min-height: 24px;
+        }
+        
+        .feedback.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .feedback.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        
+        .feedback.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            margin: 20px auto;
+            background: #FFF0F5;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 300px;
+        }
+        
+        .cell {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 2px solid #FFB8D9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .cell:hover {
+            background: #FFF8FB;
+        }
+        
+        .cell.fixed {
+            background: #FFE4EC;
+            cursor: not-allowed;
+        }
+        
+        .cell.error {
+            background: #ffebee;
+            border-color: #f44336;
+            animation: pulse 1s infinite;
+        }
+        
+        .cell.error .emoji {
+            filter: brightness(0) saturate(100%) invert(27%) sepia(94%) saturate(6123%) hue-rotate(352deg) brightness(91%) contrast(126%);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .shapes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px auto;
+            max-width: 300px;
+        }
+        
+        .shape-btn {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 2px solid #FFB8D9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 2rem;
+            margin: 0 auto;
+            transition: all 0.2s;
+        }
+        
+        .shape-btn:hover {
+            background: #FFF8FB;
+            transform: scale(1.1);
+        }
+        
+        .shape-btn.selected {
+            border-color: #FF4081;
+            box-shadow: 0 0 10px rgba(255, 64, 129, 0.5);
+            background: #FFF0F5;
+        }
+        
+        .btn {
+            background: #FF4081;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: #FF2A6D;
+            transform: scale(1.05);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .rules {
+            text-align: left;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .rules h3 {
+            color: #FF4081;
+            margin-top: 0;
+        }
+        
+        .rules ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .rules li {
+            margin: 5px 0;
+        }
+        
+        .error-count {
+            background: #ffebee;
+            color: #c62828;
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin: 5px;
+            display: inline-block;
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(76, 175, 80, 0.95);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 1000;
+            animation: celebrate 0.5s ease-out;
+        }
+        
+        @keyframes celebrate {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🧩 儿童数独乐园</h1>
+        
+        <div class="status">
+            ✅ 完整规则版 - 自动检查
+        </div>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">关卡</div>
+                <div class="info-value" id="level">1</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">进度</div>
+                <div class="info-value" id="progress">0%</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">错误</div>
+                <div class="info-value"><span id="errors" class="error-count">0</span></div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">时间</div>
+                <div class="info-value" id="timer">00:00</div>
+            </div>
+        </div>
+        
+        <div class="feedback" id="feedback">
+            🎮 游戏加载中...
+        </div>
+        
+        <div class="board" id="board"></div>
+        
+        <h3>选择形状：</h3>
+        <div class="shapes" id="shapes"></div>
+        
+        <div>
+            <button class="btn" id="check">✅ 检查</button>
+            <button class="btn" id="hint">💡 提示</button>
+            <button class="btn" id="clear-errors">🗑️ 清除错误</button>
+            <button class="btn" id="new-game">🔄 新游戏</button>
+        </div>
+        
+        <div class="rules">
+            <h3>🎯 游戏规则：</h3>
+            <ul>
+                <li>每行不能有相同图案 ✅</li>
+                <li>每列不能有相同图案 ✅</li>
+                <li>每个2×2小方格内不能有相同图案 ✅</li>
+                <li>灰色单元格是固定图案，不能修改</li>
+                <li>可以直接覆盖之前放置的图案</li>
+                <li>违反规则的图案会变红色提示</li>
+                <li>填满后自动检查完成状态 ✅</li>
+                <li>所有关卡都保证有解 ✅</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        console.log('=== 儿童数独完整规则版启动 (自动检查) ===');
+        
+        // 游戏状态
+        const gameState = {
+            size: 4,
+            shapes: [
+                { id: 1, name: '兔子', emoji: '🐰' },
+                { id: 2, name: '猫', emoji: '🐱' },
+                { id: 3, name: '狗', emoji: '🐶' },
+                { id: 4, name: '熊猫', emoji: '🐼' }
+            ],
+            board: [],
+            solution: [],
+            fixedCells: [],
+            selectedShape: null,
+            startTime: null,
+            timerInterval: null,
+            level: 1,
+            errors: 0,
+            autoCheckEnabled: true
+        };
+        
+        // 生成完整的有效数独解
+        function generateCompleteSolution() {
+            console.log('生成完整解...');
+            
+            const board = [];
+            for (let i = 0; i < gameState.size; i++) {
+                board[i] = [];
+                for (let j = 0; j < gameState.size; j++) {
+                    board[i][j] = null;
+                }
+            }
+            
+            function solve(board) {
+                for (let row = 0; row < gameState.size; row++) {
+                    for (let col = 0; col < gameState.size; col++) {
+                        if (board[row][col] === null) {
+                            const shuffledShapes = [...gameState.shapes].sort(() => Math.random() - 0.5);
+                            
+                            for (const shape of shuffledShapes) {
+                                if (isValidPlacementOnBoard(board, row, col, shape)) {
+                                    board[row][col] = shape;
+                                    
+                                    if (solve(board)) {
+                                        return true;
+                                    }
+                                    
+                                    board[row][col] = null;
+                                }
+                            }
+                            
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+            
+            solve(board);
+            return board;
+        }
+        
+        function isValidPlacementOnBoard(board, row, col, shape) {
+            for (let c = 0; c < gameState.size; c++) {
+                if (board[row][c] && board[row][c].id === shape.id) {
+                    return false;
+                }
+            }
+            
+            for (let r = 0; r < gameState.size; r++) {
+                if (board[r][col] && board[r][col].id === shape.id) {
+                    return false;
+                }
+            }
+            
+            const startRow = Math.floor(row / 2) * 2;
+            const startCol = Math.floor(col / 2) * 2;
+            for (let r = startRow; r < startRow + 2; r++) {
+                for (let c = startCol; c < startCol + 2; c++) {
+                    if (board[r][c] && board[r][c].id === shape.id) {
+                        return false;
+                    }
+                }
+            }
+            
+            return true;
+        }
+        
+        function initGame() {
+            console.log('初始化游戏...');
+            
+            gameState.solution = generateCompleteSolution();
+            
+            gameState.board = [];
+            for (let i = 0; i < gameState.size; i++) {
+                gameState.board[i] = [];
+                for (let j = 0; j < gameState.size; j++) {
+                    gameState.board[i][j] = null;
+                }
+            }
+            
+            generateFixedCellsFromSolution();
+            
+            gameState.selectedShape = gameState.shapes[0];
+            gameState.errors = 0;
+            updateErrors();
+            
+            gameState.startTime = Date.now();
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            gameState.timerInterval = setInterval(updateTimer, 1000);
+            
+            console.log('游戏初始化完成');
+            updateFeedback('🎮 游戏开始！填满后自动检查', 'success');
+        }
+        
+        function generateFixedCellsFromSolution() {
+            console.log('从解中生成固定图案...');
+            gameState.fixedCells = [];
+            
+            const difficultySettings = [
+                { fixedCount: 8, description: '简单' },
+                { fixedCount: 6, description: '中等' },
+                { fixedCount: 5, description: '困难' },
+            ];
+            
+            const setting = difficultySettings[Math.min(gameState.level - 1, difficultySettings.length - 1)];
+            const fixedCount = setting.fixedCount;
+            
+            const allPositions = [];
+            for (let row = 0; row < gameState.size; row++) {
+                for (let col = 0; col < gameState.size; col++) {
+                    allPositions.push({ row, col });
+                }
+            }
+            
+            for (let i = allPositions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allPositions[i], allPositions[j]] = [allPositions[j], allPositions[i]];
+            }
+            
+            for (let i = 0; i < fixedCount; i++) {
+                const pos = allPositions[i];
+                const shape = gameState.solution[pos.row][pos.col];
+                
+                gameState.board[pos.row][pos.col] = shape;
+                gameState.fixedCells.push({ row: pos.row, col: pos.col, shape: shape });
+            }
+            
+            console.log(`生成了${gameState.fixedCells.length}个固定图案 (${setting.description})`);
+        }
+        
+        function checkCellViolation(row, col) {
+            const shape = gameState.board[row][col];
+            if (!shape) return false;
+            
+            for (let c = 0; c < gameState.size; c++) {
+                if (c !== col && gameState.board[row][c] && gameState.board[row][c].id === shape.id) {
+                    return true;
+                }
+            }
+            
+            for (let r = 0; r < gameState.size; r++) {
+                if (r !== row && gameState.board[r][col] && gameState.board[r][col].id === shape.id) {
+                    return true;
+                }
+            }
+            
+            const startRow = Math.floor(row / 2) * 2;
+            const startCol = Math.floor(col / 2) * 2;
+            for (let r = startRow; r < startRow + 2; r++) {
+                for (let c = startCol; c < startCol + 2; c++) {
+                    if (!(r === row && c === col) && gameState.board[r][c] && gameState.board[r][c].id === shape.id) {
+                        return true;
+                    }
+                }
+            }
+            
+            return false;
+        }
+        
+        function updateAllCellErrors() {
+            const cells = document.querySelectorAll('.cell');
+            let errorCount = 0;
+            
+            for (let row = 0; row < gameState.size; row++) {
+                for (let col = 0; col < gameState.size; col++) {
+                    const index = row * gameState.size + col;
+                    const cell = cells[index];
+                    const isFixed = gameState.fixedCells.some(c => c.row === row && c.col === col);
+                    
+                    if (!isFixed && checkCellViolation(row, col)) {
+                        cell.classList.add('error');
+                        errorCount++;
+                    } else {
+                        cell.classList.remove('error');
+                    }
+                }
+            }
+            
+            gameState.errors = errorCount;
+            updateErrors();
+            
+            return errorCount;
+        }
+        
+        function getViolationDetails(row, col) {
+            const shape = gameState.board[row][col];
+            if (!shape) return null;
+            
+            for (let c = 0; c < gameState.size; c++) {
+                if (c !== col && gameState.board[row][c] && gameState.board[row][c].id === shape.id) {
+                    return `第${row+1}行已有${shape.emoji}${shape.name}`;
+                }
+            }
+            
+            for (let r = 0; r < gameState.size; r++) {
+                if (r !== row && gameState.board[r][col] && gameState.board[r][col].id === shape.id) {
+                    return `第${col+1}列已有${shape.emoji}${shape.name}`;
+                }
+            }
+            
+            const startRow = Math.floor(row / 2) * 2;
+            const startCol = Math.floor(col / 2) * 2;
+            for (let r = startRow; r < startRow + 2; r++) {
+                for (let c = startCol; c < startCol + 2; c++) {
+                    if (!(r === row && c === col) && gameState.board[r][c] && gameState.board[r][c].id === shape.id) {
+                        return `2×2小方格内已有${shape.emoji}${shape.name}`;
+                    }
+                }
+            }
+            
+            return null;
+        }
+        
+        function checkGameComplete() {
+            console.log('检查游戏完成状态...');
+            
+            for (let row = 0; row < gameState.size; row++) {
+                for (let col = 0; col < gameState.size; col++) {
+                    if (gameState.board[row][col] === null) {
+                        return { completed: false, message: '还有空位置需要填充' };
+                    }
+                }
+            }
+            
+            const errorCount = updateAllCellErrors();
+            if (errorCount > 0) {
+                return { completed: false, message: `还有${errorCount}个错误，请清除红色标记的图案` };
+            }
+            
+            console.log('✅ 游戏完成！');
+            return { completed: true, message: '🎉 恭喜！游戏完成且符合所有规则！' };
+        }
+        
+        // 检查是否所有位置都填满
+        function checkIfBoardFilled() {
+            for (let row = 0; row < gameState.size; row++) {
+                for (let col = 0; col < gameState.size; col++) {
+                    if (gameState.board[row][col] === null) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        
+        // 自动检查游戏状态
+        function autoCheckGame() {
+            if (!gameState.autoCheckEnabled) return;
+            
+            if (checkIfBoardFilled()) {
+                console.log('棋盘已填满，自动检查...');
+                
+                // 短暂延迟后自动检查
+                setTimeout(() => {
+                    const result = checkGameComplete();
+                    
+                    if (result.completed) {
+                        // 显示庆祝动画
+                        showCelebration(result.message);
+                        
+                        // 延迟后提示进入下一关
+                        setTimeout(() => {
+                            gameState.level++;
+                            document.getElementById('level').textContent = gameState.level;
+                            
+                            if (confirm('恭喜过关！是否进入下一关？')) {
+                                initGame();
+                                renderBoard();
+                                renderShapes();
+                            }
+                        }, 2000);
+                    } else {
+                        updateFeedback(`⚠️ ${result.message}`, 'warning');
+                    }
+                }, 300);
+            }
+        }
+        
+        // 显示庆祝动画
+        function showCelebration(message) {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = message;
+            document.body.appendChild(celebration);
+            
+            // 3秒后移除
+            setTimeout(() => {
+                celebration.remove();
+            }, 3000);
+        }
+        
+        function clearAllErrors() {
+            console.log('清除所有错误...');
+            
+            const cells = document.querySelectorAll('.cell');
+            let clearedCount = 0;
+            
+            for (let row = 0; row < gameState.size; row++) {
+                for (let col = 0; col < gameState.size; col++) {
+                    const index = row * gameState.size + col;
+                    const cell = cells[index];
+                    const isFixed = gameState.fixedCells.some(c => c.row === row && c.col === col);
+                    
+                    if (!isFixed && checkCellViolation(row, col)) {
+                        gameState.board[row][col] = null;
+                        cell.textContent = '';
+                        cell.classList.remove('error');
+                        clearedCount++;
+                    }
+                }
+            }
+            
+            gameState.errors = 0;
+            updateErrors();
+            updateProgress();
+            
+            if (clearedCount > 0) {
+                updateFeedback(`✅ 已清除${clearedCount}个错误图案`, 'success');
+            } else {
+                updateFeedback('没有需要清除的错误', 'warning');
+            }
+        }
+        
+        function getHint() {
+            console.log('获取提示...');
+            
+            for (let row = 0; row < gameState.size; row++) {
+                for (let col = 0; col < gameState.size; col++) {
+                    if (checkCellViolation(row, col)) {
+                        const correctShape = gameState.solution[row][col];
+                        return { 
+                            message: `💡 提示：(${row+1},${col+1})位置应该是${correctShape.emoji}${correctShape.name}`, 
+                            type: 'warning' 
+                        };
+                    }
+                }
+            }
+            
+            for (let row = 0; row < gameState.size; row++) {
+                for (let col = 0; col < gameState.size; col++) {
+                    if (gameState.board[row][col] === null) {
+                        const correctShape = gameState.solution[row][col];
+                        return { 
+                            row, 
+                            col, 
+                            shape: correctShape, 
+                            message: `💡 提示：在(${row+1},${col+1})位置放置${correctShape.emoji}${correctShape.name}`,
+                            type: 'success'
+                        };
+                    }
+                }
+            }
+            
+            return { message: '💡 没有找到可用的提示', type: 'warning' };
+        }
+        
+        function renderBoard() {
+            console.log('渲染棋盘...');
+            const boardElement = document.getElementById('board');
+            boardElement.innerHTML = '';
+            
+            for (let row = 0; row < gameState.size; row++) {
+                for (let col = 0; col < gameState.size; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    const shape = gameState.board[row][col];
+                    const isFixed = gameState.fixedCells.some(c => c.row === row && c.col === col);
+                    
+                    if (shape) {
+                        const emojiSpan = document.createElement('span');
+                        emojiSpan.className = 'emoji';
+                        emojiSpan.textContent = shape.emoji;
+                        cell.appendChild(emojiSpan);
+                    }
+                    
+                    if (isFixed) {
+                        cell.classList.add('fixed');
+                    } else {
+                        cell.addEventListener('click', function() {
+                            if (gameState.selectedShape) {
+                                const previousShape = gameState.board[row][col];
+                                
+                                gameState.board[row][col] = gameState.selectedShape;
+                                
+                                const emojiSpan = cell.querySelector('.emoji') || document.createElement('span');
+                                emojiSpan.className = 'emoji';
+                                emojiSpan.textContent = gameState.selectedShape.emoji;
+                                if (!cell.contains(emojiSpan)) {
+                                    cell.appendChild(emojiSpan);
+                                }
+                                
+                                updateAllCellErrors();
+                                updateProgress();
+                                
+                                const violation = getViolationDetails(row, col);
+                                if (violation) {
+                                    if (previousShape) {
+                                        updateFeedback(`⚠️ 已覆盖${previousShape.emoji}${previousShape.name}，${violation}`, 'warning');
+                                    } else {
+                                        updateFeedback(`⚠️ ${violation}`, 'warning');
+                                    }
+                                } else {
+                                    if (previousShape) {
+                                        updateFeedback(`✅ 已用${gameState.selectedShape.emoji}${gameState.selectedShape.name}覆盖${previousShape.emoji}${previousShape.name}`, 'success');
+                                    } else {
+                                        updateFeedback(`✅ 放置了${gameState.selectedShape.emoji}${gameState.selectedShape.name}`, 'success');
+                                    }
+                                }
+                                
+                                // 自动检查
+                                autoCheckGame();
+                            } else {
+                                updateFeedback('请先选择形状', 'error');
+                            }
+                        });
+                    }
+                    
+                    boardElement.appendChild(cell);
+                }
+            }
+            
+            updateAllCellErrors();
+            console.log('棋盘渲染完成');
+        }
+        
+        function renderShapes() {
+            console.log('渲染形状选择器...');
+            const shapesElement = document.getElementById('shapes');
+            shapesElement.innerHTML = '';
+            
+            gameState.shapes.forEach(shape => {
+                const shapeBtn = document.createElement('div');
+                shapeBtn.className = 'shape-btn';
+                shapeBtn.textContent = shape.emoji;
+                
+                shapeBtn.addEventListener('click', function() {
+                    gameState.selectedShape = shape;
+                    updateShapeSelection(shape.id);
+                    updateFeedback(`选中了${shape.emoji}${shape.name}`, 'success');
+                });
+                
+                shapesElement.appendChild(shapeBtn);
+            });
+            
+            updateShapeSelection(1);
+            console.log('形状选择器渲染完成');
+        }
+        
+        function updateShapeSelection(shapeId) {
+            document.querySelectorAll('.shape-btn').forEach((btn, index) => {
+                if (index === shapeId - 1) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+        
+        function updateProgress() {
+            let filled = 0;
+            let total = 0;
+            
+            for (let row = 0; row < gameState.size; row++) {
+                for (let col = 0; col < gameState.size; col++) {
+                    if (!gameState.fixedCells.some(cell => cell.row === row && cell.col === col)) {
+                        total++;
+                        if (gameState.board[row][col] !== null) {
+                            filled++;
+                        }
+                    }
+                }
+            }
+            
+            const progress = total > 0 ? Math.round((filled / total) * 100) : 100;
+            document.getElementById('progress').textContent = `${progress}%`;
+        }
+        
+        function updateErrors() {
+            document.getElementById('errors').textContent = gameState.errors;
+        }
+        
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        function updateFeedback(message, type = 'info') {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback ${type}`;
+        }
+        
+        function setupEventListeners() {
+            console.log('设置事件监听...');
+            
+            document.getElementById('check').addEventListener('click', function() {
+                const result = checkGameComplete();
+                if (result.completed) {
+                    showCelebration(result.message);
+                    setTimeout(() => {
+                        gameState.level++;
+                        document.getElementById('level').textContent = gameState.level;
+                        if (confirm('恭喜过关！是否进入下一关？')) {
+                            initGame();
+                            renderBoard();
+                            renderShapes();
+                        }
+                    }, 2000);
+                } else {
+                    updateFeedback(`❌ ${result.message}`, 'error');
+                }
+            });
+            
+            document.getElementById('hint').addEventListener('click', function() {
+                const hint = getHint();
+                updateFeedback(hint.message, hint.type || 'success');
+            });
+            
+            document.getElementById('clear-errors').addEventListener('click', function() {
+                clearAllErrors();
+            });
+            
+            document.getElementById('new-game').addEventListener('click', function() {
+                gameState.level = 1;
+                document.getElementById('level').textContent = 1;
+                initGame();
+                renderBoard();
+                renderShapes();
+                updateFeedback('🔄 新游戏开始！', 'success');
+            });
+            
+            console.log('事件监听设置完成');
+        }
+        
+        function startGame() {
+            console.log('开始启动游戏...');
+            try {
+                initGame();
+                renderBoard();
+                renderShapes();
+                setupEventListeners();
+                updateProgress();
+                console.log('✅ 游戏启动成功！');
+            } catch (error) {
+                console.error('❌ 游戏启动失败:', error);
+                updateFeedback(`游戏启动失败: ${error.message}`, 'error');
+            }
+        }
+        
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startGame);
+        } else {
+            startGame();
+        }
+        
+        window.addEventListener('error', function(event) {
+            console.error('全局错误:', event.error);
+            updateFeedback(`JavaScript错误: ${event.message}`, 'error');
+        });
+        
+        console.log('游戏脚本加载完成');
+    </script>
+</body>
+</html>

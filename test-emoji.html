@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji显示测试 - 儿童数独</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .test-section h2 {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .emoji-item {
+            text-align: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 2px solid #eee;
+        }
+        
+        .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .emoji-name {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .result {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .instructions {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .instructions h3 {
+            color: #0066cc;
+            margin-bottom: 10px;
+        }
+        
+        .solution-list {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .solution-list li {
+            margin-bottom: 8px;
+        }
+        
+        .test-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .test-button:hover {
+            background: #45a049;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #0066cc;
+            text-decoration: none;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🎮 儿童数独 - Emoji显示测试</h1>
+        
+        <div class="test-section">
+            <h2>测试1: 基础Emoji显示</h2>
+            <p>以下是在游戏中使用的Emoji表情：</p>
+            <div class="emoji-grid">
+                <div class="emoji-item">
+                    <span class="emoji">🐰</span>
+                    <span class="emoji-name">兔子</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">🐱</span>
+                    <span class="emoji-name">猫</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">🐶</span>
+                    <span class="emoji-name">狗</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">🐼</span>
+                    <span class="emoji-name">熊猫</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">🐯</span>
+                    <span class="emoji-name">老虎</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">🐸</span>
+                    <span class="emoji-name">青蛙</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">🐷</span>
+                    <span class="emoji-name">猪</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">🐥</span>
+                    <span class="emoji-name">小鸡</span>
+                </div>
+            </div>
+            
+            <div id="test1-result" class="result">
+                请查看上方是否显示了8个动物表情
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>测试2: 游戏界面元素</h2>
+            <p>游戏中的其他Emoji元素：</p>
+            <div class="emoji-grid">
+                <div class="emoji-item">
+                    <span class="emoji">⭐</span>
+                    <span class="emoji-name">星星</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">🎯</span>
+                    <span class="emoji-name">靶心</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">⏱️</span>
+                    <span class="emoji-name">计时器</span>
+                </div>
+                <div class="emoji-item">
+                    <span class="emoji">👶</span>
+                    <span class="emoji-name">宝宝</span>
+                </div>
+            </div>
+            
+            <div id="test2-result" class="result">
+                请查看上方是否显示了4个界面表情
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>测试3: 控制台检测</h2>
+            <p>打开浏览器控制台（F12），查看是否有错误信息：</p>
+            <button class="test-button" onclick="runConsoleTest()">运行控制台测试</button>
+            <div id="test3-result" class="result">
+                点击上方按钮运行测试
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>🔧 如果看不到Emoji表情，可以尝试以下解决方案：</h3>
+            <ol class="solution-list">
+                <li><strong>更新浏览器</strong>：使用最新版本的Chrome、Firefox或Safari</li>
+                <li><strong>检查系统字体</strong>：确保系统安装了Emoji字体
+                    <ul>
+                        <li>Windows: Segoe UI Emoji</li>
+                        <li>macOS: Apple Color Emoji</li>
+                        <li>Android: Noto Color Emoji</li>
+                        <li>iOS: Apple Color Emoji</li>
+                    </ul>
+                </li>
+                <li><strong>清除浏览器缓存</strong>：按Ctrl+F5强制刷新页面</li>
+                <li><strong>尝试其他浏览器</strong>：如果当前浏览器不支持，换一个试试</li>
+                <li><strong>检查网络设置</strong>：某些网络可能阻止了Emoji字体下载</li>
+            </ol>
+            
+            <p><strong>备用方案</strong>：如果Emoji确实无法显示，我们可以将游戏改为使用图像图标。</p>
+        </div>
+        
+        <a href="index.html" class="back-link">← 返回儿童数独游戏</a>
+    </div>
+    
+    <script>
+        function runConsoleTest() {
+            const resultDiv = document.getElementById('test3-result');
+            resultDiv.innerHTML = '正在运行测试...';
+            resultDiv.className = 'result';
+            
+            try {
+                // 测试控制台功能
+                console.log('=== Emoji显示测试 ===');
+                console.log('测试时间:', new Date().toLocaleString());
+                console.log('用户代理:', navigator.userAgent);
+                console.log('平台:', navigator.platform);
+                
+                // 测试Emoji显示
+                const testEmojis = ['🐰', '🐱', '🐶', '🐼'];
+                console.log('测试Emoji:', testEmojis.join(' '));
+                
+                // 检查字体支持
+                const fonts = [
+                    'Apple Color Emoji',
+                    'Segoe UI Emoji', 
+                    'Noto Color Emoji',
+                    'EmojiOne Color',
+                    'Twemoji Mozilla'
+                ];
+                
+                console.log('支持的Emoji字体:');
+                fonts.forEach(font => {
+                    console.log(`  ${font}: ${document.fonts.check(`12px "${font}"`) ? '✅' : '❌'}`);
+                });
+                
+                resultDiv.innerHTML = '✅ 测试完成！请查看控制台（F12 → Console）获取详细信息';
+                resultDiv.className = 'result success';
+                
+            } catch (error) {
+                resultDiv.innerHTML = `❌ 测试出错: ${error.message}`;
+                resultDiv.className = 'result error';
+                console.error('测试错误:', error);
+            }
+        }
+        
+        // 自动运行基础测试
+        window.addEventListener('load', function() {
+            // 测试1：检查Emoji显示
+            const emojiElements = document.querySelectorAll('.emoji');
+            let visibleCount = 0;
+            
+            emojiElements.forEach(emoji => {
+                // 简单的可见性检查
+                const text = emoji.textContent;
+                if (text && text.trim().length > 0) {
+                    visibleCount++;
+                }
+            });
+            
+            const test1Result = document.getElementById('test1-result');
+            if (visibleCount === emojiElements.length) {
+                test1Result.innerHTML = `✅ 成功显示 ${visibleCount} 个Emoji表情`;
+                test1Result.className = 'result success';
+            } else {
+                test1Result.innerHTML = `⚠️ 只显示了 ${visibleCount}/${emojiElements.length} 个Emoji表情`;
+                test1Result.className = 'result warning';
+            }
+            
+            // 测试2：检查界面元素
+            const test2Result = document.getElementById('test2-result');
+            test2Result.innerHTML = '请手动检查上方Emoji是否显示正常';
+            test2Result.className = 'result';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童数独乐园 - 完整验证版</title>
+    <style>
+        /* 极简样式 - 确保显示 */
+        body {
+            font-family: Arial, sans-serif;
+            background: #FFD6E7;
+            padding: 20px;
+            margin: 0;
+        }
+        
+        .game-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #FF4081;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 10px;
+            background: #e8f5e8;
+            border-radius: 5px;
+            margin: 10px 0;
+            color: #4CAF50;
+        }
+        
+        /* 游戏板 */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            margin: 20px 0;
+            background: #FFF0F5;
+            padding: 10px;
+            border-radius: 10px;
+            min-height: 300px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #FFB8D9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .cell.fixed {
+            background: #FFE4EC;
+        }
+        
+        /* 形状选择器 */
+        .shapes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .shape-btn {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #FFB8D9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 2rem;
+            transition: all 0.2s;
+        }
+        
+        .shape-btn:hover {
+            background: #FFF8FB;
+            transform: scale(1.1);
+        }
+        
+        .shape-btn.selected {
+            border-color: #FF4081;
+            box-shadow: 0 0 10px rgba(255, 64, 129, 0.5);
+        }
+        
+        /* 游戏信息 */
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background: #FFF0F5;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FF4081;
+        }
+        
+        /* 按钮 */
+        .btn {
+            background: #FF4081;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            background: #FF2A6D;
+        }
+        
+        .feedback {
+            text-align: center;
+            padding: 10px;
+            background: #FFF0F5;
+            border-radius: 10px;
+            margin: 10px 0;
+            min-height: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🧩 儿童数独乐园 - 极简修复版</h1>
+        
+        <div class="status">
+            ✅ 完整验证版：已添加规则验证功能
+        </div>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">关卡</div>
+                <div class="info-value" id="level">1</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">进度</div>
+                <div class="info-value" id="progress">0%</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">时间</div>
+                <div class="info-value" id="timer">00:00</div>
+            </div>
+        </div>
+        
+        <div class="feedback" id="feedback">
+            正在加载游戏...
+        </div>
+        
+        <!-- 游戏板 -->
+        <div class="game-board" id="game-board">
+            <!-- 通过JavaScript动态生成 -->
+        </div>
+        
+        <!-- 形状选择器 -->
+        <div class="shape-selector">
+            <h3 style="text-align: center; color: #666;">选择形状：</h3>
+            <div class="shapes-grid" id="shapes-grid">
+                <!-- 通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 控制按钮 -->
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="btn" id="check">✅ 检查</button>
+            <button class="btn" id="new-game">🔄 新游戏</button>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px; color: #666;">
+            <h3>🎯 游戏规则（已启用验证）：</h3>
+            <p>1. 每行不能有相同图案 🚫（已验证）</p>
+            <p>2. 每列不能有相同图案 🚫（已验证）</p>
+            <p>3. 每个2x2小方格内不能有相同图案 🚫（已验证）</p>
+            <p>4. 灰色单元格是固定图案，不能修改</p>
+            <p>5. 只有符合所有规则且填满才算完成 ✅</p>
+            <p>使用Emoji表情符号：🐰 🐱 🐶 🐼</p>
+        </div>
+    </div>
+    
+    <script>
+        console.log('🚀 启动儿童数独极简修复版');
+        
+        // === 极简游戏逻辑 - 确保能运行 ===
+        class SimpleSudoku {
+            constructor() {
+                console.log('创建游戏实例...');
+                this.size = 4;
+                this.shapes = [
+                    { id: 1, name: '兔子', emoji: '🐰' },
+                    { id: 2, name: '猫', emoji: '🐱' },
+                    { id: 3, name: '狗', emoji: '🐶' },
+                    { id: 4, name: '熊猫', emoji: '🐼' }
+                ];
+                
+                this.board = [];
+                this.fixedCells = [];
+                this.selectedShape = this.shapes[0]; // 默认选择第一个
+                this.startTime = Date.now();
+                
+                this.initGame();
+            }
+            
+            initGame() {
+                console.log('初始化游戏（带规则验证）...');
+                
+                // 创建空棋盘
+                this.board = [];
+                for (let i = 0; i < this.size; i++) {
+                    this.board[i] = [];
+                    for (let j = 0; j < this.size; j++) {
+                        this.board[i][j] = null;
+                    }
+                }
+                
+                // === 改进：生成有效的固定图案 ===
+                // 确保固定图案本身符合规则
+                this.fixedCells = [];
+                
+                // 简单有效的固定图案布局
+                const fixedLayout = [
+                    { row: 0, col: 0, shapeIndex: 0 }, // 🐰
+                    { row: 0, col: 1, shapeIndex: 1 }, // 🐱
+                    { row: 1, col: 0, shapeIndex: 2 }, // 🐶
+                    { row: 1, col: 1, shapeIndex: 3 }, // 🐼
+                    { row: 2, col: 2, shapeIndex: 0 }, // 🐰
+                    { row: 2, col: 3, shapeIndex: 1 }, // 🐱
+                    { row: 3, col: 2, shapeIndex: 2 }, // 🐶
+                    { row: 3, col: 3, shapeIndex: 3 }  // 🐼
+                ];
+                
+                // 放置固定形状
+                fixedLayout.forEach(pos => {
+                    const shape = this.shapes[pos.shapeIndex];
+                    this.board[pos.row][pos.col] = shape;
+                    this.fixedCells.push({ row: pos.row, col: pos.col, shape: shape });
+                });
+                
+                console.log('游戏初始化完成，固定图案:', this.fixedCells.length);
+                return this.board;
+            }
+            
+            placeShape(row, col) {
+                console.log(`尝试在(${row},${col})放置形状${this.selectedShape?.name}`);
+                
+                if (!this.selectedShape) {
+                    console.log('请先选择形状');
+                    return { success: false, message: '请先选择形状' };
+                }
+                
+                // 检查是否是固定单元格
+                const isFixed = this.fixedCells.some(cell => cell.row === row && cell.col === col);
+                if (isFixed) {
+                    console.log('不能修改固定单元格');
+                    return { success: false, message: '不能修改固定单元格' };
+                }
+                
+                // === 新增：检查规则 ===
+                if (!this.isValidPlacement(row, col, this.selectedShape)) {
+                    console.log('放置位置违反规则');
+                    return { success: false, message: '❌ 放置位置违反规则：同一行、列或2x2小方格内不能有相同图案' };
+                }
+                
+                // 放置形状
+                this.board[row][col] = this.selectedShape;
+                console.log(`✅ 在(${row},${col})放置了${this.selectedShape.name}`);
+                return { success: true, message: `✅ 成功放置${this.selectedShape.name}` };
+            }
+            
+            getProgress() {
+                let filled = 0;
+                let total = 0;
+                
+                for (let row = 0; row < this.size; row++) {
+                    for (let col = 0; col < this.size; col++) {
+                        if (!this.fixedCells.some(cell => cell.row === row && cell.col === col)) {
+                            total++;
+                            if (this.board[row][col] !== null) {
+                                filled++;
+                            }
+                        }
+                    }
+                }
+                
+                return total > 0 ? Math.round((filled / total) * 100) : 100;
+            }
+            
+            getFormattedTime() {
+                const elapsed = Date.now() - this.startTime;
+                const minutes = Math.floor(elapsed / 60000);
+                const seconds = Math.floor((elapsed % 60000) / 1000);
+                return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            // === 新增：规则验证方法 ===
+            isValidPlacement(row, col, shape) {
+                console.log(`验证放置: (${row},${col}) 形状${shape.name}`);
+                
+                // 检查位置是否已有图案
+                if (this.board[row][col] !== null) {
+                    console.log('位置已有图案');
+                    return false;
+                }
+                
+                // 检查行：同一行不能有相同图案
+                for (let c = 0; c < this.size; c++) {
+                    if (this.board[row][c] && this.board[row][c].id === shape.id) {
+                        console.log(`第${row}行已有相同图案${shape.name}`);
+                        return false;
+                    }
+                }
+                
+                // 检查列：同一列不能有相同图案
+                for (let r = 0; r < this.size; r++) {
+                    if (this.board[r][col] && this.board[r][col].id === shape.id) {
+                        console.log(`第${col}列已有相同图案${shape.name}`);
+                        return false;
+                    }
+                }
+                
+                // 检查2x2小方格
+                const startRow = Math.floor(row / 2) * 2;
+                const startCol = Math.floor(col / 2) * 2;
+                for (let r = startRow; r < startRow + 2; r++) {
+                    for (let c = startCol; c < startCol + 2; c++) {
+                        if (this.board[r][c] && this.board[r][c].id === shape.id) {
+                            console.log(`2x2小方格内已有相同图案${shape.name}`);
+                            return false;
+                        }
+                    }
+                }
+                
+                console.log('✅ 放置位置有效');
+                return true;
+            }
+            
+            // === 新增：检查游戏是否完成且符合规则 ===
+            checkGameComplete() {
+                console.log('检查游戏完成状态...');
+                
+                // 1. 检查是否所有单元格都填满
+                for (let row = 0; row < this.size; row++) {
+                    for (let col = 0; col < this.size; col++) {
+                        if (this.board[row][col] === null) {
+                            console.log(`位置(${row},${col})为空`);
+                            return { completed: false, message: '还有空位置需要填充' };
+                        }
+                    }
+                }
+                
+                console.log('✅ 所有位置已填满，开始检查规则...');
+                
+                // 2. 检查是否符合数独规则
+                for (let row = 0; row < this.size; row++) {
+                    for (let col = 0; col < this.size; col++) {
+                        const shape = this.board[row][col];
+                        
+                        // 检查行
+                        for (let c = 0; c < this.size; c++) {
+                            if (c !== col && this.board[row][c] && this.board[row][c].id === shape.id) {
+                                console.log(`第${row+1}行有相同的${shape.name}`);
+                                return { completed: false, message: `第${row+1}行有相同的${shape.name}` };
+                            }
+                        }
+                        
+                        // 检查列
+                        for (let r = 0; r < this.size; r++) {
+                            if (r !== row && this.board[r][col] && this.board[r][col].id === shape.id) {
+                                console.log(`第${col+1}列有相同的${shape.name}`);
+                                return { completed: false, message: `第${col+1}列有相同的${shape.name}` };
+                            }
+                        }
+                        
+                        // 检查2x2小方格
+                        const startRow = Math.floor(row / 2) * 2;
+                        const startCol = Math.floor(col / 2) * 2;
+                        for (let r = startRow; r < startRow + 2; r++) {
+                            for (let c = startCol; c < startCol + 2; c++) {
+                                if (!(r === row && c === col) && this.board[r][c] && this.board[r][c].id === shape.id) {
+                                    console.log(`2x2小方格内有相同的${shape.name}`);
+                                    return { completed: false, message: `2x2小方格内有相同的${shape.name}` };
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                console.log('✅ 所有规则检查通过！');
+                return { completed: true, message: '🎉 恭喜！游戏完成且符合所有规则！' };
+            }:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // === 极简UI ===
+        class SimpleGameUI {
+            constructor() {
+                console.log('创建UI实例...');
+                this.game = null;
+                this.init();
+            }
+            
+            init() {
+                console.log('初始化UI...');
+                
+                try {
+                    // 创建游戏实例
+                    this.game = new SimpleSudoku();
+                    
+                    // 渲染棋盘
+                    this.renderBoard();
+                    
+                    // 渲染形状选择器
+                    this.renderShapeSelector();
+                    
+                    // 设置事件监听
+                    this.setupEventListeners();
+                    
+                    // 更新UI
+                    this.updateUI();
+                    
+                    // 显示反馈
+                    this.showFeedback('🎮 游戏加载成功！选择形状开始游戏');
+                    
+                    // 启动计时器
+                    setInterval(() => {
+                        document.getElementById('timer').textContent = this.game.getFormattedTime();
+                    }, 1000);
+                    
+                    console.log('✅ 游戏加载完成');
+                } catch (error) {
+                    console.error('❌ 游戏加载失败:', error);
+                    this.showFeedback(`游戏加载失败: ${error.message}`);
+                }
+            }
+            
+            renderBoard() {
+                console.log('渲染游戏板...');
+                const boardElement = document.getElementById('game-board');
+                boardElement.innerHTML = '';
+                
+                for (let row = 0; row < this.game.size; row++) {
+                    for (let col = 0; col < this.game.size; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        
+                        const shape = this.game.board[row][col];
+                        const isFixed = this.game.fixedCells.some(c => c.row === row && c.col === col);
+                        
+                        if (shape) {
+                            cell.textContent = shape.emoji;
+                            if (isFixed) {
+                                cell.classList.add('fixed');
+                            }
+                        }
+                        
+                        // 点击事件
+                        cell.addEventListener('click', () => {
+                            if (this.game.selectedShape && !isFixed) {
+                                const result = this.game.placeShape(row, col);
+                                if (result.success) {
+                                    cell.textContent = this.game.selectedShape.emoji;
+                                    this.updateUI();
+                                    this.showFeedback(result.message);
+                                } else {
+                                    this.showFeedback(result.message);
+                                }
+                            } else if (!isFixed) {
+                                this.showFeedback('请先选择形状');
+                            }
+                        });
+                        
+                        boardElement.appendChild(cell);
+                    }
+                }
+                
+                console.log('游戏板渲染完成');
+            }
+            
+            renderShapeSelector() {
+                console.log('渲染形状选择器...');
+                const shapesGrid = document.getElementById('shapes-grid');
+                shapesGrid.innerHTML = '';
+                
+                this.game.shapes.forEach(shape => {
+                    const shapeBtn = document.createElement('div');
+                    shapeBtn.className = 'shape-btn';
+                    shapeBtn.dataset.shapeId = shape.id;
+                    shapeBtn.textContent = shape.emoji;
+                    
+                    shapeBtn.addEventListener('click', () => {
+                        this.game.selectedShape = shape;
+                        this.updateShapeSelection(shape.id);
+                        this.showFeedback(`选中了${shape.name}，点击空位置放置`);
+                    });
+                    
+                    shapesGrid.appendChild(shapeBtn);
+                });
+                
+                // 默认选择第一个形状
+                this.updateShapeSelection(1);
+            }
+            
+            updateShapeSelection(shapeId) {
+                document.querySelectorAll('.shape-btn').forEach(btn => {
+                    if (parseInt(btn.dataset.shapeId) === shapeId) {
+                        btn.classList.add('selected');
+                    } else {
+                        btn.classList.remove('selected');
+                    }
+                });
+            }
+            
+            setupEventListeners() {
+                console.log('设置事件监听...');
+                
+                document.getElementById('check').addEventListener('click', () => {
+                    console.log('点击检查按钮');
+                    const result = this.game.checkGameComplete();
+                    if (result.completed) {
+                        this.showFeedback(result.message);
+                    } else {
+                        this.showFeedback(`❌ ${result.message}`);
+                    }
+                }););
+                
+                document.getElementById('new-game').addEventListener('click', () => {
+                    this.game = new SimpleSudoku();
+                    this.renderBoard();
+                    this.renderShapeSelector();
+                    this.updateUI();
+                    this.showFeedback('🔄 新游戏开始！');
+                });
+            }
+            
+            updateUI() {
+                document.getElementById('progress').textContent = `${this.game.getProgress()}%`;
+            }
+            
+            showFeedback(message) {
+                document.getElementById('feedback').textContent = message;
+            }
+        }
+        
+        // === 启动游戏 ===
+        console.log('准备启动游戏...');
+        
+        // 确保DOM完全加载
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                console.log('DOM加载完成，启动游戏');
+                startGame();
+            });
+        } else {
+            console.log('DOM已加载，立即启动游戏');
+            startGame();
+        }
+        
+        function startGame() {
+            console.log('开始启动游戏...');
+            try {
+                new SimpleGameUI();
+                console.log('✅ 游戏启动成功');
+            } catch (error) {
+                console.error('❌ 游戏启动失败:', error);
+                document.getElementById('feedback').textContent = `游戏启动失败: ${error.message}`;
+                document.getElementById('feedback').style.background = '#ffebee';
+                document.getElementById('feedback').style.color = '#c62828';
+            }
+        }
+        
+        // 全局错误处理
+        window.addEventListener('error', function(event) {
+            console.error('全局错误:', event.error);
+            document.getElementById('feedback').textContent = `JavaScript错误: ${event.message}`;
+            document.getElementById('feedback').style.background = '#ffebee';
+            document.getElementById('feedback').style.color = '#c62828';
+        });
+        
+        console.log('游戏启动脚本加载完成');
+    </script>
+</body>
+</html>

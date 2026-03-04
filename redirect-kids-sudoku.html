@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>路径重定向 - 儿童数独</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .url-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 1.1rem;
+            word-break: break-all;
+        }
+        
+        .correct-url {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .wrong-url {
+            color: #ff9800;
+            text-decoration: line-through;
+        }
+        
+        .links {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .link-btn {
+            display: block;
+            padding: 15px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .link-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .link-btn.secondary {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+        }
+        
+        .auto-redirect {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .countdown {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+    </style>
+    <script>
+        let countdown = 5;
+        
+        function updateCountdown() {
+            document.getElementById('countdown').textContent = countdown;
+            if (countdown > 0) {
+                countdown--;
+                setTimeout(updateCountdown, 1000);
+            } else {
+                window.location.href = 'final-game.html';
+            }
+        }
+        
+        window.addEventListener('load', function() {
+            updateCountdown();
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 路径重定向</h1>
+        
+        <div class="message">
+            检测到您正在使用旧的访问路径。<br>
+            Web服务器路径已更新，请使用新的访问地址。
+        </div>
+        
+        <div class="url-box">
+            <span class="wrong-url">旧路径: http://81.70.242.22:8000/kids-sudoku/real-fixed.html</span><br><br>
+            <span class="correct-url">新路径: http://81.70.242.22:8000/final-game.html</span>
+        </div>
+        
+        <div class="links">
+            <a href="final-game.html" class="link-btn">🎮 进入儿童数独游戏 (final-game.html)</a>
+            <a href="real-fixed.html" class="link-btn secondary">🧪 访问 real-fixed.html 测试页面</a>
+            <a href="index.html" class="link-btn">🏠 返回导航主页</a>
+        </div>
+        
+        <div class="auto-redirect">
+            <span id="countdown">5</span> 秒后自动跳转到儿童数独游戏...
+        </div>
+    </div>
+</body>
+</html>

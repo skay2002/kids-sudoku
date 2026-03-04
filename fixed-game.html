@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童数独乐园 - 修复版</title>
+    <style>
+        /* 极简样式 - 确保兼容性 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #FFD6E7 0%, #FFB8D9 100%);
+            color: #5A2D5A;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .game-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #FF4081;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background: #FFF0F5;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            text-align: center;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FF4081;
+        }
+        
+        /* 游戏板 - 使用简单表格 */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            margin: 20px 0;
+            background: #FFF0F5;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #FFB8D9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .cell:hover {
+            background: #FFF0F5;
+            transform: scale(1.05);
+        }
+        
+        .cell.fixed {
+            background: #FFE4EC;
+            color: #FF4081;
+        }
+        
+        .cell.empty {
+            background: #FFF8FB;
+            color: transparent;
+        }
+        
+        /* 形状选择器 */
+        .shape-selector {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .shape-selector h3 {
+            color: #FF4081;
+            margin-bottom: 10px;
+        }
+        
+        .shapes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        .shape-btn {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #FFB8D9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .shape-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(255, 64, 129, 0.2);
+        }
+        
+        .shape-btn.selected {
+            background: #FF4081;
+            color: white;
+            border-color: #FF4081;
+        }
+        
+        /* 控制按钮 */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .control-btn {
+            padding: 12px;
+            background: #FF4081;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .control-btn:hover {
+            background: #FF80AB;
+            transform: translateY(-2px);
+        }
+        
+        .control-btn.secondary {
+            background: #4CAF50;
+        }
+        
+        .control-btn.secondary:hover {
+            background: #66BB6A;
+        }
+        
+        /* 反馈区域 */
+        .feedback {
+            background: #E3F2FD;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .feedback h3 {
+            color: #1976D2;
+            margin-bottom: 5px;
+        }
+        
+        /* 彩色形状定义 */
+        .shape-red {
+            background: linear-gradient(135deg, #FF6B9D 0%, #FF4081 100%);
+            color: white;
+        }
+        
+        .shape-orange {
+            background: linear-gradient(135deg, #FFB347 0%, #FF8C00 100%);
+            color: white;
+        }
+        
+        .shape-green {
+            background: linear-gradient(135deg, #4ECDC4 0%, #2BBBAD 100%);
+            color: white;
+        }
+        
+        .shape-blue {
+            background: linear-gradient(135deg, #95E1D3 0%, #66BB6A 100%);
+            color: white;
+        }
+        
+        .shape-yellow {
+            background: linear-gradient(135deg, #FFD166 0%, #FFB300 100%);
+            color: white;
+        }
+        
+        .shape-purple {
+            background: linear-gradient(135deg, #C9A6FF 0%, #9C27B0 100%);
+            color: white;
+        }
+        
+        .shape-pink {
+            background: linear-gradient(135deg, #FF8A9E 0%, #E91E63 100%);
+            color: white;
+        }
+        
+        .shape-cyan {
+            background: linear-gradient(135deg, #80DEEA 0%, #00BCD4 100%);
+            color: white;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 500px) {
+            .game-container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .cell, .shape-btn {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🎮 儿童数独乐园</h1>
+            <p>专为4-5岁儿童设计的图形数独游戏</p>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">关卡</div>
+                <div class="info-value" id="level">1</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">进度</div>
+                <div class="info-value" id="progress">0%</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">时间</div>
+                <div class="info-value" id="timer">00:00</div>
+            </div>
+        </div>
+        
+        <div class="feedback">
+            <h3>📢 游戏说明</h3>
+            <p id="feedback-text">欢迎来到儿童数独乐园！选择形状开始游戏吧！</p>
+        </div>
+        
+        <div class="game-board" id="game-board">
+            <!-- 游戏板将由JavaScript生成 -->
+        </div>
+        
+        <div class="shape-selector">
+            <h3>🎨 选择形状</h3>
+            <div class="shapes-grid" id="shapes-grid">
+                <!-- 形状按钮将由JavaScript生成 -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" id="new-game-btn">🔄 新游戏</button>
+            <button class="control-btn" id="hint-btn">💡 提示</button>
+            <button class="control-btn secondary" id="check-btn">✅ 检查</button>
+            <button class="control-btn secondary" id="next-level-btn" style="display:none;">🎯 下一关</button>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="minimal.html" style="color: #FF4081; text-decoration: none;">🔧 测试页面</a> | 
+            <a href="/" style="color: #4CAF50; text-decoration: none;">🏠 项目导航</a>
+        </div>
+    </div>
+    
+    <script>
+        // 极简游戏逻辑
+        class SimpleKidsSudoku {
+            constructor() {
+                this.size = 4;
+                this.shapes = [
+                    { id: 1, name: '兔子', class: 'shape-red', text: '兔' },
+                    { id: 2, name: '猫', class: 'shape-orange', text: '猫' },
+                    { id: 3, name: '狗', class: 'shape-green', text: '狗' },
+                    { id: 4, name: '熊猫', class: 'shape-blue', text: '熊' },
+                    { id: 5, name: '老虎', class: 'shape-yellow', text: '虎' },
+                    { id: 6, name: '青蛙', class: 'shape-purple', text: '蛙' },
+                    { id: 7, name: '猪', class: 'shape-pink', text: '猪' },
+                    { id: 8, name: '小鸡', class: 'shape-cyan', text: '鸡' }
+                ];
+                
+                this.currentLevel = 1;
+                this.selectedShape = null;
+                this.fixedCells = []; // 初始化固定单元格数组
+                this.emptyPositions = []; // 初始化空位置数组
+                this.board = this.generateBoard(); // 这会设置 fixedCells 和 emptyPositions
+                this.startTime = Date.now();
+                this.timerInterval = null;
+                
+                console.log('游戏初始化完成：', {
+                    level: this.currentLevel,
+                    fixedCells: this.fixedCells.length,
+                    emptyPositions: this.emptyPositions.length,
+                    boardSize: `${this.size}x${this.size}`
+                });
+                
+                this.init();
+            }
+            
+            init() {
+                console.log('🎮 极简儿童数独游戏初始化');
+                this.startTimer();
+            }
+            
+            generateBoard() {
+                // 生成简单的4x4数独板 - 根据关卡难度设置空单元格
+                const board = [];
+                const fixedCells = []; // 记录固定单元格
+                const emptyCells = Math.min(this.currentLevel * 2, 8); // 每关增加2个空单元格，最多8个
+                
+                // 先填充所有位置
+                for (let i = 0; i < this.size; i++) {
+                    board[i] = [];
+                    for (let j = 0; j < this.size; j++) {
+                        const shapeIndex = (i + j) % 4;
+                        board[i][j] = this.shapes[shapeIndex];
+                        fixedCells.push({ row: i, col: j, shape: this.shapes[shapeIndex] });
+                    }
+                }
+                
+                // 根据难度清空一些单元格（这些是可填充的）
+                let cleared = 0;
+                const emptyPositions = [];
+                
+                while (cleared < emptyCells) {
+                    const row = Math.floor(Math.random() * this.size);
+                    const col = Math.floor(Math.random() * this.size);
+                    
+                    if (board[row][col] !== null) {
+                        emptyPositions.push({ row, col });
+                        board[row][col] = null;
+                        
+                        // 从固定单元格中移除
+                        const index = fixedCells.findIndex(cell => cell.row === row && cell.col === col);
+                        if (index > -1) {
+                            fixedCells.splice(index, 1);
+                        }
+                        
+                        cleared++;
+                    }
+                }
+                
+                this.fixedCells = fixedCells;
+                this.emptyPositions = emptyPositions;
+                
+                console.log(`生成游戏板：${emptyCells} 个空单元格，${fixedCells.length} 个固定单元格`);
+                return board;
+            }
+            
+            startTimer() {
+                this.timerInterval = setInterval(() => {
+                    const elapsed = Date.now() - this.startTime;
+                    const minutes = Math.floor(elapsed / 60000);
+                    const seconds = Math.floor((elapsed % 60000) / 1000);
+                    document.getElementById('timer').textContent = 
+                        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }, 1000);
+            }
+            
+            getLevelShapes() {
+                const shapeCount = Math.min(4 + Math.floor((this.currentLevel - 1) / 2), 8);
+                return this.shapes.slice(0, shapeCount);
+            }
+            
+            selectShape(shape) {
+                this.selectedShape = shape;
+                return shape;
+            }
+            
+            placeShape(row, col, shape) {
+                if (this.board[row][col]) {
+                    this.board[row][col] = shape;
+                    return true;
+                }
+                return false;
+            }
+            
+            getProgress() {
+                let filled = 0;
+                let emptyCount = 0;
+                
+                // 只计算空单元格的填充情况
+                for (let i = 0; i < this.size; i++) {
+                    for (let j = 0; j < this.size; j++) {
+                        // 检查是否是空位置（可填充）
+                        const isEmptyPos = this.emptyPositions.some(pos => pos.row === i && pos.col === j);
+                        if (isEmptyPos) {
+                            emptyCount++;
+                            if (this.board[i][j]) {
+                                filled++;
+                            }
+                        }
+                    }
+                }
+                
+                // 如果没有空单元格，进度为100%
+                if (emptyCount === 0) {
+                    console.log(`进度计算：没有空单元格，进度为100%`);
+                    return 100;
+                }
+                
+                const progress = Math.round((filled / emptyCount) * 100);
+                console.log(`进度计算：${filled}/${emptyCount} 个空单元格已填充 = ${progress}%`);
+                return progress;
+            }
+        }
+        
+        // UI管理器
+        class SimpleGameUI {
+            constructor() {
+                this.game = new SimpleKidsSudoku();
+                this.init();
+            }
+            
+            init() {
+                this.renderBoard();
+                this.renderShapeSelector();
+                this.setupEventListeners();
+                this.updateGameUI();
+                this.showFeedback('欢迎来到儿童数独乐园！选择形状开始游戏吧！');
+            }
+            
+            renderBoard() {
+                const boardElement = document.getElementById('game-board');
+                boardElement.innerHTML = '';
+                
+                for (let row = 0; row < this.game.size; row++) {
+                    for (let col = 0; col < this.game.size; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        
+                        const shape = this.game.board[row][col];
+                        
+                        // 检查是否是固定单元格
+                        const isFixed = this.game.fixedCells.some(fixed => fixed.row === row && fixed.col === col);
+                        
+                        if (shape) {
+                            cell.className += ` ${shape.class}`;
+                            cell.textContent = shape.text;
+                            
+                            if (isFixed) {
+                                cell.classList.add('fixed');
+                                cell.title = '固定位置（不可更改）';
+                            }
+                        } else {
+                            cell.classList.add('empty');
+                            cell.title = '空位置（点击放置形状）';
+                        }
+                        
+                        cell.addEventListener('click', () => this.handleCellClick(row, col));
+                        boardElement.appendChild(cell);
+                    }
+                }
+            }
+            
+            renderShapeSelector() {
+                const shapesGrid = document.getElementById('shapes-grid');
+                shapesGrid.innerHTML = '';
+                
+                const shapes = this.game.getLevelShapes();
+                shapes.forEach(shape => {
+                    const shapeBtn = document.createElement('div');
+                    shapeBtn.className = `shape-btn ${shape.class}`;
+                    shapeBtn.dataset.shapeId = shape.id;
+                    shapeBtn.textContent = shape.text;
+                    shapeBtn.title = shape.name;
+                    
+                    shapeBtn.addEventListener('click', () => {
+                        this.game.selectShape(shape);
+                        this.updateShapeSelection(shape.id);
+                        this.showFeedback(`选中了 ${shape.name}，点击格子放置`);
+                    });
+                    
+                    shapesGrid.appendChild(shapeBtn);
+                });
+            }
+            
+            updateShapeSelection(selectedId) {
+                const shapeButtons = document.querySelectorAll('.shape-btn');
+                shapeButtons.forEach(btn => {
+                    if (parseInt(btn.dataset.shapeId) === selectedId) {
+                        btn.classList.add('selected');
+                    } else {
+                        btn.classList.remove('selected');
+                    }
+                });
+            }
+            
+            handleCellClick(row, col) {
+                // 检查是否是固定单元格
+                const isFixed = this.game.fixedCells.some(fixed => fixed.row === row && fixed.col === col);
+                if (isFixed) {
+                    this.showFeedback('这是固定位置，不能修改哦！');
+                    return;
+                }
+                
+                if (this.game.selectedShape) {
+                    const placed = this.game.placeShape(row, col, this.game.selectedShape);
+                    if (placed) {
+                        const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+                        if (cell) {
+                            cell.className = `cell ${this.game.selectedShape.class}`;
+                            cell.textContent = this.game.selectedShape.text;
+                            cell.classList.remove('empty');
+                            
+                            // 添加动画效果
+                            cell.style.transform = 'scale(1.2)';
+                            setTimeout(() => {
+                                cell.style.transform = 'scale(1)';
+                            }, 200);
+                        }
+                        
+                        this.showFeedback(`在位置 (${row + 1}, ${col + 1}) 放置了 ${this.game.selectedShape.name}`);
+                        this.updateGameUI();
+                        
+                        // 检查是否完成
+                        const progress = this.game.getProgress();
+                        if (progress === 100) {
+                            this.showFeedback('太棒了！游戏完成！🎉');
+                            document.getElementById('next-level-btn').style.display = 'block';
+                        }
+                    }
+                } else {
+                    this.showFeedback('请先选择一个形状！');
+                }
+            }
+            
+            setupEventListeners() {
+                document.getElementById('new-game-btn').addEventListener('click', () => {
+                    this.game = new SimpleKidsSudoku();
+                    this.renderBoard();
+                    this.renderShapeSelector();
+                    this.updateGameUI();
+                    this.showFeedback('新游戏开始啦！加油！');
+                });
+                
+                document.getElementById('hint-btn').addEventListener('click', () => {
+                    this.showFeedback('提示：每行、每列、每个2x2小方格不能有相同形状哦！');
+                });
+                
+                document.getElementById('check-btn').addEventListener('click', () => {
+                    const progress = this.game.getProgress();
+                    if (progress === 100) {
+                        this.showFeedback('太棒了！游戏完成！🎉');
+                        document.getElementById('next-level-btn').style.display = 'block';
+                    } else {
+                        // 提供更详细的反馈
+                        const emptyCount = this.game.emptyPositions.length;
+                        let filledCount = 0;
+                        for (let pos of this.game.emptyPositions) {
+                            if (this.game.board[pos.row][pos.col]) {
+                                filledCount++;
+                            }
+                        }
+                        this.showFeedback(`继续加油！已填充 ${filledCount}/${emptyCount} 个空位置（${progress}%）`);
+                    }
+                });
+                
+                document.getElementById('next-level-btn').addEventListener('click', () => {
+                    this.game.currentLevel++;
+                    this.game.board = this.game.generateBoard();
+                    this.renderBoard();
+                    this.renderShapeSelector();
+                    this.updateGameUI();
+                    document.getElementById('next-level-btn').style.display = 'none';
+                    this.showFeedback(`第 ${this.game.currentLevel} 关开始！`);
+                });
+            }
+            
+            updateGameUI() {
+                document.getElementById('level').textContent = this.game.currentLevel;
+                document.getElementById('progress').textContent = `${this.game.getProgress()}%`;
+            }
+            
+            showFeedback(message) {
+                document.getElementById('feedback-text').textContent = message;
+            }
+        }
+        
+        // 启动游戏
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('🎮 儿童数独游戏开始加载...');
+            
+            // 创建游戏实例前先检查
+            const game = new SimpleKidsSudoku();
+            const initialProgress = game.getProgress();
+            console.log(`初始进度检查：${initialProgress}%`);
+            
+            if (initialProgress === 100) {
+                console.warn('⚠️ 警告：游戏初始进度为100%，可能有问题！');
+                console.log('调试信息：', {
+                    emptyPositions: game.emptyPositions,
+                    fixedCells: game.fixedCells,
+                    board: game.board
+                });
+            }
+            
+            new SimpleGameUI();
+        });
+    </script>
+</body>
+</html>

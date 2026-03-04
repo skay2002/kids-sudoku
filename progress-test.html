@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>进度显示测试 - 儿童数独</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #FF4081;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .test-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .test-button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #FF4081;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        
+        .test-button:hover {
+            background: #FF80AB;
+        }
+        
+        .result {
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border-color: #ffeaa7;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            margin: 15px 0;
+            background: #FFF0F5;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #FFB8D9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .fixed {
+            background: #FFE4EC;
+            color: #FF4081;
+        }
+        
+        .empty {
+            background: #FFF8FB;
+            color: transparent;
+        }
+        
+        .shape-red { background: #FF6B9D; color: white; }
+        .shape-orange { background: #FFB347; color: white; }
+        .shape-green { background: #4ECDC4; color: white; }
+        .shape-blue { background: #95E1D3; color: white; }
+        
+        .info {
+            background: #E3F2FD;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .info h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔍 儿童数独进度显示测试</h1>
+        
+        <div class="test-section">
+            <h2>测试1: 游戏初始化进度</h2>
+            <button class="test-button" onclick="testInitialProgress()">测试初始进度</button>
+            <div id="test1-result" class="result">点击上方按钮测试</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>测试2: 游戏板生成</h2>
+            <button class="test-button" onclick="testBoardGeneration()">测试游戏板生成</button>
+            <div id="test2-result" class="result">点击上方按钮测试</div>
+            
+            <div id="board-display" class="game-board">
+                <!-- 游戏板将在这里显示 -->
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>测试3: 进度计算逻辑</h2>
+            <button class="test-button" onclick="testProgressLogic()">测试进度计算</button>
+            <div id="test3-result" class="result">点击上方按钮测试</div>
+        </div>
+        
+        <div class="info">
+            <h3>📋 问题诊断</h3>
+            <p>如果"一开始就是100%"，可能的原因：</p>
+            <ol>
+                <li><strong>emptyPositions 数组为空</strong>：没有记录空单元格位置</li>
+                <li><strong>fixedCells 包含所有单元格</strong>：所有单元格都被标记为固定</li>
+                <li><strong>进度计算逻辑错误</strong>：计算了所有单元格而不是空单元格</li>
+                <li><strong>游戏板生成问题</strong>：没有正确生成空单元格</li>
+            </ol>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="fixed-game.html" style="color: #FF4081; text-decoration: none;">🎮 返回修复版游戏</a> | 
+            <a href="/" style="color: #4CAF50; text-decoration: none;">🏠 返回项目导航</a>
+        </div>
+    </div>
+    
+    <script>
+        // 复制游戏逻辑用于测试
+        class TestGame {
+            constructor() {
+                this.size = 4;
+                this.shapes = [
+                    { id: 1, name: '兔子', class: 'shape-red', text: '兔' },
+                    { id: 2, name: '猫', class: 'shape-orange', text: '猫' },
+                    { id: 3, name: '狗', class: 'shape-green', text: '狗' },
+                    { id: 4, name: '熊猫', class: 'shape-blue', text: '熊' }
+                ];
+                
+                this.currentLevel = 1;
+                this.fixedCells = [];
+                this.emptyPositions = [];
+                this.board = this.generateBoard();
+            }
+            
+            generateBoard() {
+                const board = [];
+                const fixedCells = [];
+                const emptyCells = Math.min(this.currentLevel * 2, 8);
+                const emptyPositions = [];
+                
+                // 先填充所有位置
+                for (let i = 0; i < this.size; i++) {
+                    board[i] = [];
+                    for (let j = 0; j < this.size; j++) {
+                        const shapeIndex = (i + j) % 4;
+                        board[i][j] = this.shapes[shapeIndex];
+                        fixedCells.push({ row: i, col: j, shape: this.shapes[shapeIndex] });
+                    }
+                }
+                
+                // 清空一些单元格
+                let cleared = 0;
+                while (cleared < emptyCells) {
+                    const row = Math.floor(Math.random() * this.size);
+                    const col = Math.floor(Math.random() * this.size);
+                    
+                    if (board[row][col] !== null) {
+                        emptyPositions.push({ row, col });
+                        board[row][col] = null;
+                        
+                        // 从固定单元格中移除
+                        const index = fixedCells.findIndex(cell => cell.row === row && cell.col === col);
+                        if (index > -1) {
+                            fixedCells.splice(index, 1);
+                        }
+                        
+                        cleared++;
+                    }
+                }
+                
+                this.fixedCells = fixedCells;
+                this.emptyPositions = emptyPositions;
+                
+                return board;
+            }
+            
+            getProgress() {
+                let filled = 0;
+                
+                // 只计算空单元格的填充情况
+                for (let pos of this.emptyPositions) {
+                    if (this.board[pos.row][pos.col]) {
+                        filled++;
+                    }
+                }
+                
+                // 如果没有空单元格，进度为100%
+                if (this.emptyPositions.length === 0) {
+                    return 100;
+                }
+                
+                return Math.round((filled / this.emptyPositions.length) * 100);
+            }
+        }
+        
+        function testInitialProgress() {
+            const result = document.getElementById('test1-result');
+            result.innerHTML = '正在测试初始进度...';
+            result.className = 'result';
+            
+            try {
+                const game = new TestGame();
+                const progress = game.getProgress();
+                
+                let output = '=== 初始进度测试 ===\n';
+                output += `当前关卡: ${game.currentLevel}\n`;
+                output += `固定单元格: ${game.fixedCells.length} 个\n`;
+                output += `空单元格: ${game.emptyPositions.length} 个\n`;
+                output += `初始进度: ${progress}%\n\n`;
+                
+                output += '空单元格位置:\n';
+                game.emptyPositions.forEach((pos, index) => {
+                    output += `  ${index + 1}. (${pos.row + 1}, ${pos.col + 1})\n`;
+                });
+                
+                result.innerHTML = output;
+                
+                if (progress === 100 && game.emptyPositions.length > 0) {
+                    result.className = 'result error';
+                    result.innerHTML += '\n❌ 问题：有空单元格但进度显示100%！';
+                } else if (progress === 0 && game.emptyPositions.length > 0) {
+                    result.className = 'result success';
+                    result.innerHTML += '\n✅ 正常：初始进度为0%';
+                } else if (game.emptyPositions.length === 0) {
+                    result.className = 'result warning';
+                    result.innerHTML += '\n⚠️ 警告：没有空单元格！';
+                }
+                
+            } catch (error) {
+                result.innerHTML = `测试出错: ${error.message}\n${error.stack}`;
+                result.className = 'result error';
+            }
+        }
+        
+        function testBoardGeneration() {
+            const result = document.getElementById('test2-result');
+            const boardDisplay = document.getElementById('board-display');
+            
+            result.innerHTML = '正在生成游戏板...';
+            result.className = 'result';
+            boardDisplay.innerHTML = '';
+            
+            try {
+                const game = new TestGame();
+                
+                let output = '=== 游戏板生成测试 ===\n';
+                output += `棋盘大小: ${game.size}x${game.size}\n`;
+                output += `总单元格: ${game.size * game.size}\n`;
+                output += `固定单元格: ${game.fixedCells.length}\n`;
+                output += `空单元格: ${game.emptyPositions.length}\n\n`;
+                
+                output += '棋盘状态:\n';
+                for (let i = 0; i < game.size; i++) {
+                    for (let j = 0; j < game.size; j++) {
+                        const isFixed = game.fixedCells.some(cell => cell.row === i && cell.col === j);
+                        const isEmpty = game.emptyPositions.some(pos => pos.row === i && pos.col === j);
+                        
+                        let status = '固定';
+                        if (isEmpty) status = '空';
+                        else if (isFixed) status = '固定';
+                        
+                        output += `(${i + 1},${j + 1}): ${status} `;
+                        
+                        // 在棋盘上显示
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        
+                        if (isEmpty) {
+                            cell.classList.add('empty');
+                            cell.textContent = '空';
+                        } else if (isFixed) {
+                            cell.classList.add('fixed');
+                            const shape = game.board[i][j];
+                            if (shape) {
+                                cell.classList.add(shape.class);
+                                cell.textContent = shape.text;
+                            }
+                        }
+                        
+                        boardDisplay.appendChild(cell);
+                    }
+                    output += '\n';
+                }
+                
+                result.innerHTML = output;
+                result.className = 'result success';
+                
+            } catch (error) {
+                result.innerHTML = `测试出错: ${error.message}`;
+                result.className = 'result error';
+            }
+        }
+        
+        function testProgressLogic() {
+            const result = document.getElementById('test3-result');
+            result.innerHTML = '正在测试进度计算逻辑...';
+            result.className = 'result';
+            
+            try {
+                const game = new TestGame();
+                
+                let output = '=== 进度计算逻辑测试 ===\n\n';
+                
+                // 测试1: 初始状态
+                output += '1. 初始状态:\n';
+                output += `   空单元格数: ${game.emptyPositions.length}\n`;
+                output += `   已填充数: 0\n`;
+                output += `   计算进度: ${game.getProgress()}%\n`;
+                output += `   预期进度: 0%\n`;
+                
+                // 测试2: 填充一个单元格
+                output += '\n2. 填充一个空单元格:\n';
+                if (game.emptyPositions.length > 0) {
+                    const firstEmpty = game.emptyPositions[0];
+                    game.board[firstEmpty.row][firstEmpty.col] = game.shapes[0];
+                    
+                    const expected = Math.round((1 / game.emptyPositions.length) * 100);
+                    output += `   填充位置: (${firstEmpty.row + 1}, ${firstEmpty.col + 1})\n`;
+                    output += `   计算进度: ${game.getProgress()}%\n`;
+                    output += `   预期进度: ${expected}%\n`;
+                } else {
+                    output += '   没有空单元格可填充\n';
+                }
+                
+                // 测试3: 填充所有单元格
+                output += '\n3. 填充所有空单元格:\n';
+                game.emptyPositions.forEach(pos => {
+                    game.board[pos.row][pos.col] = game.shapes[0];
+                });
+                output += `   计算进度: ${game.getProgress()}%\n`;
+                output += `   预期进度: 100%\n`;
+                
+                result.innerHTML = output;
+                
+                // 验证结果
+                const initialProgress = new TestGame().getProgress();
+                if (initialProgress === 0) {
+                    result.className = 'result success';
+                    result.innerHTML += '\n✅ 进度计算逻辑正常！';
+                } else {
+                    result.className = 'result error';
+                    result.innerHTML += `\n❌ 问题：初始进度应为0%，实际为${initialProgress}%`;
+                }
+                
+            } catch (error) {
+                result.innerHTML = `测试出错: ${error.message}`;
+                result.className = 'result error';
+            }
+        }
+        
+        // 页面加载时自动运行基础测试
+        window.addEventListener('load', function() {
+            setTimeout(testInitialProgress, 500);
+        });
+    </script>
+</body>
+</html>

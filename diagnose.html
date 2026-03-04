@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童数独问题诊断</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #FFD6E7 0%, #FFB8D9 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #FF4081;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .diagnose-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #FFB8D9;
+            border-radius: 10px;
+            background: #FFF9FB;
+        }
+        
+        .diagnose-section h2 {
+            color: #FF4081;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .test-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #FF4081;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .test-button:hover {
+            background: #FF80AB;
+        }
+        
+        .result {
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .success {
+            background: #E8F5E9;
+            color: #2E7D32;
+            border: 1px solid #C8E6C9;
+        }
+        
+        .warning {
+            background: #FFF3E0;
+            color: #EF6C00;
+            border: 1px solid #FFE0B2;
+        }
+        
+        .error {
+            background: #FFEBEE;
+            color: #C62828;
+            border: 1px solid #FFCDD2;
+        }
+        
+        .emoji-test {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .emoji-item {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            background: white;
+            border: 2px solid #FFB8D9;
+            border-radius: 10px;
+        }
+        
+        .solution {
+            background: #E3F2FD;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .solution h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+        }
+        
+        .solution-list {
+            margin-left: 20px;
+        }
+        
+        .solution-list li {
+            margin-bottom: 8px;
+        }
+        
+        .quick-fix {
+            background: #E8F5E9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .quick-fix h3 {
+            color: #2E7D32;
+            margin-bottom: 10px;
+        }
+        
+        .access-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .access-link {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            background: #FF4081;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .access-link:hover {
+            background: #FF80AB;
+            transform: translateY(-3px);
+        }
+        
+        .access-link.secondary {
+            background: #4CAF50;
+        }
+        
+        .access-link.secondary:hover {
+            background: #66BB6A;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 儿童数独问题诊断工具</h1>
+        
+        <div class="diagnose-section">
+            <h2>📱 设备信息检测</h2>
+            <button class="test-button" onclick="detectDevice()">检测设备信息</button>
+            <div id="device-result" class="result">点击上方按钮开始检测</div>
+        </div>
+        
+        <div class="diagnose-section">
+            <h2>🎨 Emoji显示测试</h2>
+            <p>游戏使用的Emoji表情：</p>
+            <div class="emoji-test">
+                <div class="emoji-item">🐰</div>
+                <div class="emoji-item">🐱</div>
+                <div class="emoji-item">🐶</div>
+                <div class="emoji-item">🐼</div>
+                <div class="emoji-item">🐯</div>
+                <div class="emoji-item">🐸</div>
+                <div class="emoji-item">🐷</div>
+                <div class="emoji-item">🐥</div>
+            </div>
+            <button class="test-button" onclick="testEmojiSupport()">测试Emoji支持</button>
+            <div id="emoji-result" class="result">点击上方按钮测试Emoji支持</div>
+        </div>
+        
+        <div class="diagnose-section">
+            <h2>🌐 网络连接测试</h2>
+            <button class="test-button" onclick="testNetwork()">测试网络连接</button>
+            <div id="network-result" class="result">点击上方按钮测试网络连接</div>
+        </div>
+        
+        <div class="diagnose-section">
+            <h2>🔄 游戏文件检查</h2>
+            <button class="test-button" onclick="checkGameFiles()">检查游戏文件</button>
+            <div id="files-result" class="result">点击上方按钮检查游戏文件</div>
+        </div>
+        
+        <div class="quick-fix">
+            <h3>⚡ 快速解决方案</h3>
+            <ol class="solution-list">
+                <li><strong>强制刷新页面</strong>：按 <code>Ctrl+F5</code>（Windows）或 <code>Cmd+Shift+R</code>（Mac）</li>
+                <li><strong>清除浏览器缓存</strong>：在浏览器设置中清除缓存和Cookie</li>
+                <li><strong>尝试其他浏览器</strong>：Chrome、Firefox、Safari等</li>
+                <li><strong>更新浏览器</strong>：确保使用最新版本</li>
+                <li><strong>禁用浏览器扩展</strong>：某些扩展可能阻止Emoji显示</li>
+            </ol>
+        </div>
+        
+        <div class="solution">
+            <h3>🔧 技术解决方案</h3>
+            <p>如果Emoji确实无法显示，我们已经实施了以下解决方案：</p>
+            <ol class="solution-list">
+                <li><strong>Emoji字体检测</strong>：自动检测设备是否支持Emoji</li>
+                <li><strong>图形回退系统</strong>：当Emoji不可用时，显示彩色形状</li>
+                <li><strong>字体回退链</strong>：使用多种Emoji字体确保兼容性</li>
+                <li><strong>Canvas检测</strong>：通过Canvas API检测Emoji渲染能力</li>
+            </ol>
+            <p>游戏已经自动切换到最适合您设备的显示方式。</p>
+        </div>
+        
+        <div class="access-links">
+            <a href="index.html" class="access-link">🎮 返回儿童数独游戏</a>
+            <a href="test-emoji.html" class="access-link secondary">🔍 详细Emoji测试</a>
+            <a href="/" class="access-link">🏠 返回项目导航</a>
+        </div>
+    </div>
+    
+    <script>
+        function detectDevice() {
+            const result = document.getElementById('device-result');
+            result.innerHTML = '正在检测设备信息...';
+            result.className = 'result';
+            
+            try {
+                const info = {
+                    '用户代理': navigator.userAgent,
+                    '平台': navigator.platform,
+                    '语言': navigator.language,
+                    'Cookie启用': navigator.cookieEnabled ? '是' : '否',
+                    '在线状态': navigator.onLine ? '在线' : '离线',
+                    '屏幕分辨率': `${window.screen.width} × ${window.screen.height}`,
+                    '设备像素比': window.devicePixelRatio,
+                    '触摸支持': 'ontouchstart' in window ? '支持' : '不支持',
+                    '浏览器名称': getBrowserName(),
+                    '浏览器版本': getBrowserVersion()
+                };
+                
+                let output = '=== 设备信息 ===\n';
+                for (const [key, value] of Object.entries(info)) {
+                    output += `${key}: ${value}\n`;
+                }
+                
+                result.innerHTML = output;
+                result.className = 'result success';
+                
+            } catch (error) {
+                result.innerHTML = `检测失败: ${error.message}`;
+                result.className = 'result error';
+            }
+        }
+        
+        function testEmojiSupport() {
+            const result = document.getElementById('emoji-result');
+            result.innerHTML = '正在测试Emoji支持...';
+            result.className = 'result';
+            
+            try {
+                // 创建Canvas测试
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 100;
+                canvas.height = 100;
+                
+                // 测试多个Emoji
+                const testEmojis = ['🐰', '😀', '⭐', '🎮'];
+                let supportedCount = 0;
+                
+                let output = '=== Emoji支持测试 ===\n';
+                
+                testEmojis.forEach(emoji => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.font = '50px Arial';
+                    ctx.fillText(emoji, 25, 60);
+                    
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imageData.data;
+                    let hasContent = false;
+                    
+                    for (let i = 3; i < data.length; i += 4) {
+                        if (data[i] > 0) {
+                            hasContent = true;
+                            break;
+                        }
+                    }
+                    
+                    output += `${emoji}: ${hasContent ? '✅ 支持' : '❌ 不支持'}\n`;
+                    if (hasContent) supportedCount++;
+                });
+                
+                output += `\n支持度: ${supportedCount}/${testEmojis.length}`;
+                
+                // 检查字体支持
+                output += '\n\n=== 字体支持 ===\n';
+                const fonts = ['Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'];
+                fonts.forEach(font => {
+                    const supported = document.fonts.check(`12px "${font}"`);
+                    output += `${font}: ${supported ? '✅' : '❌'}\n`;
+                });
+                
+                result.innerHTML = output;
+                result.className = supportedCount === testEmojis.length ? 'result success' : 'result warning';
+                
+            } catch (error) {
+                result.innerHTML = `测试失败: ${error.message}`;
+                result.className = 'result error';
+            }
+        }
+        
+        function testNetwork() {
+            const result = document.getElementById('network-result');
+            result.innerHTML = '正在测试网络连接...';
+            result.className = 'result';
+            
+            const startTime = Date.now();
+            
+            // 测试游戏文件加载
+            const testFiles = [
+                'index.html',
+                'css/style.css',
+                'js/game.js',
+                'js/ui.js'
+            ];
+            
+            let output = '=== 网络连接测试 ===\n';
+            let successCount = 0;
+            
+            Promise.all(testFiles.map(file => 
+                fetch(file)
+                    .then(response => ({
+                        file,
+                        status: response.status,
+                        size: response.headers.get('content-length') || '未知',
+                        ok: response.ok
+                    }))
+                    .catch(error => ({
+                        file,
+                        error: error.message
+                    }))
+            )).then(results => {
+                const endTime = Date.now();
+                const duration = endTime - startTime;
+                
+                results.forEach(({ file, status, size, ok, error }) => {
+                    if (error) {
+                        output += `${file}: ❌ ${error}\n`;
+                    } else {
+                        output += `${file}: ${ok ? '✅' : '❌'} ${status} (${size}字节)\n`;
+                        if (ok) successCount++;
+                    }
+                });
+                
+                output += `\n总耗时: ${duration}ms`;
+                output += `\n成功率: ${successCount}/${testFiles.length}`;
+                
+                result.innerHTML = output;
+                result.className = successCount === testFiles.length ? 'result success' : 
+                                  successCount > 0 ? 'result warning' : 'result error';
+            });
+        }
+        
+        function checkGameFiles() {
+            const result = document.getElementById('files-result');
+            result.innerHTML = '正在检查游戏文件...';
+            result.className = 'result';
+            
+            // 检查关键游戏功能
+            const checks = [
+                { name: '游戏类定义', check: () => typeof KidsSudoku !== 'undefined' },
+                { name: 'UI类定义', check: () => typeof KidsSudokuUI !== 'undefined' },
+                { name: 'Canvas支持', check: () => !!document.createElement('canvas').getContext },
+                { name: '本地存储', check: () => !!window.localStorage },
+                { name: '拖放API', check: () => 'draggable' in document.createElement('div') },
+                { name: '触摸事件', check: () => 'ontouchstart' in window }
+            ];
+            
+            let output = '=== 游戏功能检查 ===\n';
+            let successCount = 0;
+            
+            checks.forEach(({ name, check }) => {
+                try {
+                    const supported = check();
+                    output += `${name}: ${supported ? '✅ 支持' : '⚠️ 不支持'}\n`;
+                    if (supported) successCount++;
+                } catch (error) {
+                    output += `${name}: ❌ 错误: ${error.message}\n`;
+                }
+            });
+            
+            output += `\n支持度: ${successCount}/${checks.length}`;
+            
+            result.innerHTML = output;
+            result.className = successCount === checks.length ? 'result success' : 
+                              successCount > checks.length / 2 ? 'result warning' : 'result error';
+        }
+        
+        // 辅助函数
+        function getBrowserName() {
+            const userAgent = navigator.userAgent;
+            if (userAgent.includes('Chrome') && !userAgent.includes('Edg')) return 'Chrome';
+            if (userAgent.includes('Firefox')) return 'Firefox';
+            if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) return 'Safari';
+            if (userAgent.includes('Edg')) return 'Edge';
+            if (userAgent.includes('MSIE') || userAgent.includes('Trident')) return 'Internet Explorer';
+            return '未知';
+        }
+        
+        function getBrowserVersion() {
+            const userAgent = navigator.userAgent;
+            let version = '未知';
+            
+            // 简化版本检测
+            const matches = userAgent.match(/(chrome|firefox|safari|edge|msie|trident(?=\/))\/?\s*(\d+)/i);
+            if (matches && matches[2]) {
+                version = matches[2];
+            }
+            
+            return version;
+        }
+        
+        // 页面加载时自动运行基础检测
+        window.addEventListener('load', function() {
+            setTimeout(detectDevice, 500);
+            setTimeout(testEmojiSupport, 1000);
+        });
+    </script>
+</body>
+</html>
